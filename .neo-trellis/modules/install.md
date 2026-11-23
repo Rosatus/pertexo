@@ -9,6 +9,7 @@
 - 备份保存所有被替换或删除的原件；普通应用错误恢复原件，断电不保证自动恢复。
 - writes 的值可以是字符串或 Buffer；预览与应用通过 contentMatches 按字节比较，防止 PRD 二进制附件损坏或重复写入。
 - npm 发布前 prepublishOnly 执行 npm run check；包内容由 package.json files 白名单限定。GitHub CI 覆盖 Windows/Ubuntu 与 Node 20/24 的测试和打包预览。
+- GitHub Release 使用简短版本标题，正文直接写变更。使用中文时在下方提供对应英文；两种语言可以共用一份升级命令。用户于 2026-11-23 修订 0.4.0 发布说明时确认了此排版要求，示例见 [v0.4.0](../../docs/releases/v0.4.0.md)。
 
 易错点：迁移可能将只有旧管理块的 AGENTS.md 标记为移除。安装器必须把它视为空内容，不能重新读取原文件而复活旧工作流。
 
