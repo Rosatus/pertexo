@@ -4,7 +4,7 @@
 
 **让 AI agent 快速找到项目知识，把确认过的需求带到交付。**
 
-面向 Codex、Claude Code 和 Pi 的项目知识、多功能规划与 PRD 工作流。
+面向 Codex、Claude Code、Pi 和 Antigravity 的项目知识、多功能规划与 PRD 工作流。
 
 [![npm](https://img.shields.io/npm/v/neo-trellis)](https://www.npmjs.com/package/neo-trellis)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D20-339933)](https://nodejs.org/)
@@ -41,7 +41,7 @@ npx neo-trellis init --codex
 也可以一次安装多个平台：
 
 ```sh
-npx neo-trellis init --codex --claude --pi
+npx neo-trellis init --codex --claude --pi --antigravity
 ```
 
 如果经常使用 CLI，可以全局安装：
@@ -95,10 +95,11 @@ neo-trellis init --codex
 | 平台 | Skill 位置 | 会话入口 |
 |---|---|---|
 | Codex | `.agents/skills/` | SessionStart hook + AGENTS.md |
-| Claude Code | `.claude/skills/` | SessionStart hook + CLAUDE.md |
-| Pi | `.pi/skills/` | `before_agent_start` extension + AGENTS.md |
+| Claude Code | `.claude/skills/` | CLAUDE.md |
+| Pi | `.pi/skills/` | AGENTS.md |
+| Antigravity (App / CLI) | `.agents/skills/` | AGENTS.md |
 
-入口只提示知识的位置。Codex/Claude 的 compact、resume 会提醒重新加载相关知识；clear 不自动恢复旧任务。Pi 使用自身扩展事件提供入口。
+入口只提示知识的位置。Codex 仅在 `compact` 后通过 `SessionStart` hook 提醒重新加载相关知识。Claude Code 通过根目录 `CLAUDE.md` 加载项目导航，并在压缩后重读。Pi 与 Antigravity（App 与 CLI 共用工作区配置）均原生自动加载 `AGENTS.md` ，因此不安装多余的静态 hook 或扩展。
 
 宿主的信任设置、hook 开关和版本会影响实际加载。`doctor` 能检查静态安装状态，不能代替真实会话验证。
 
@@ -165,7 +166,7 @@ npx neo-trellis doctor
 
 | 命令 | 用途 |
 |---|---|
-| `init --codex --claude --pi` | 初始化或更新所选平台，至少选择一个 |
+| `init --codex --claude --pi --antigravity` | 初始化或更新所选平台，至少选择一个 |
 | `migrate --codex --dry-run` | 预览原版 Trellis 迁移 |
 | `migrate --codex --yes` | 应用迁移 |
 | `doctor` | 检查知识链接、路由和安装状态 |

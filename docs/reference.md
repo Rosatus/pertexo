@@ -15,7 +15,7 @@ CLAUDE.md                         Claude 的同源通用路由（选择 Claude �
   research/                       可选的证据、实验、决策理由
   plans/<id>/plan.md              项目计划、授权范围、条目顺序与成品验收
   legacy.md                       迁移后指向新目录中的知识副本与范围地图
-  runtime/session.mjs             自包含的短入口 hook
+  runtime/session.mjs             Codex 专用的压缩后导航 hook
   manifest.json                   安装平台与受管理文件指纹
 ```
 
@@ -65,10 +65,11 @@ neo-trellis doctor
 | 平台 | 安装内容 | 行为 |
 |---|---|---|
 | Codex | `.agents/skills/neo-trellis/`、`.codex/hooks.json` | SessionStart 短导航；遵循宿主的 hook 信任和开关 |
-| Claude Code | `.claude/skills/neo-trellis/`、`.claude/settings.json`、CLAUDE.md | SessionStart 短导航 |
-| Pi | `.pi/skills/neo-trellis/`、`.pi/extensions/neo-trellis.ts` | `before_agent_start` 提供有界、不会累加的短导航 |
+| Claude Code | `.claude/skills/neo-trellis/`、`CLAUDE.md` | 宿主加载项目导航 |
+| Pi | `.pi/skills/neo-trellis/`、`AGENTS.md` | 依赖宿主自动加载 `AGENTS.md` 与 skill，不安装重复的静态扩展 |
+| Antigravity | `.agents/skills/neo-trellis/`、`AGENTS.md` | App 与 CLI 共用工作区配置；依赖宿主自动加载 `AGENTS.md` 与 skill，不安装重复的静态 hook |
 
-启动时只给出知识入口；compact/resume 提醒重新读取当前相关知识；clear 不恢复旧任务。Pi 通过其扩展事件提供入口，不假装拥有 Claude/Codex 的同名压缩事件。
+Codex 仅匹配 `SessionStart` 的 `compact` 来源，启动导航由 `AGENTS.md` 提供。Claude Code 使用根目录 `CLAUDE.md`；升级时清理旧的 neo-trellis `SessionStart` 命令。Pi 与 Antigravity 宿主本身已自动加载 `AGENTS.md` ，因此不安装重复的开局 hook/扩展；升级旧版 Pi 安装时会自动备份并清理未手工修改的 `.pi/extensions/neo-trellis.ts`。
 
 Codex 可能需要在用户配置启用 hooks、信任项目并在 `/hooks` 批准 hook。CLI 不改用户级配置。`doctor` 仅检查静态配置，不能确认真实宿主已加载或批准。自动加载方式也受宿主版本影响。
 
@@ -133,7 +134,7 @@ PRD 导入包含 `.trellis/tasks/<任务>/prd.md` 和 `tasks/archive/YYYY-MM/<�
 
 `map.md` 列出规范入口，routes.json 增量合并路径映射。优先识别 config.yaml 的普通 block-style `packages/<name>/path` 声明；否则从 index.md 和 directory-structure.md 提取实际存在的路径，明确标记为文档引用、范围待核对。不会仅根据 backend/frontend 名字推断目录。没有证据的规范只列入导航，不伪造路由。已有用户地图、路由及导入地图不会整体重建覆盖；重复迁移只为本次新复制的规范入口追加导航，不会恢复用户已改名或删除的地图条目。已记录的语义审核状态和下一步不会被重置。
 
-旧 workflow、delegation、validation 等执行方法不迁移为现行规则。`migration/trellis-report.json` 记录复制映射、范围依据、缺失副本、残余旧路径、归档位置和实际删除结果。退役检查另外扫描项目代码及配置的字面引用。Git 仓库中只扫描已跟踪和未忽略的文件，以及即使被忽略也会被宿主加载的 AGENTS/CLAUDE 与 .agents/.claude/.codex/.pi 等配置；Git 忽略的构建/证据输出和嵌套仓库（含子模块）不阻止退役。嵌套仓库需在各自仓库内单独迁移。该检查不能证明动态路径或项目外部工具没有依赖；存在这类依赖时使用 `--keep-trellis`。历史记录中的旧路径不是执行依赖。
+旧 workflow、delegation、validation 等执行方法不迁移为现行规则。`migration/trellis-report.json` 记录复制映射、范围依据、缺失副本、残余旧路径、归档位置和实际删除结果。退役检查另外扫描项目代码及配置的字面引用。Git 仓库中只扫描已跟踪和未忽略的文件，以及即使被忽略也会被宿主加载的 AGENTS.md、CLAUDE.md、GEMINI.md 与 .agents/.claude/.codex/.pi 等配置；Git 忽略的构建/证据输出和嵌套仓库（含子模块）不阻止退役。嵌套仓库需在各自仓库内单独迁移。该检查不能证明动态路径或项目外部工具没有依赖；存在这类依赖时使用 `--keep-trellis`。历史记录中的旧路径不是执行依赖。
 
 默认 CLI 输出面向人阅读；自动化脚本应增加 `--json`，读取单个结果对象。`--verbose` 展开文件及提示清单。重定向、`NO_COLOR` 和 `TERM=dumb` 不输出颜色；`TERM=dumb` 或 `NEO_TRELLIS_ASCII=1` 使用纯 ASCII 符号。输出按 PLAN/MIGRATION/PROGRESS/RESULT 分节。
 
