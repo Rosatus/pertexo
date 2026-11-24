@@ -9,7 +9,7 @@ import { PLAN_SKILL, PLAN_SKILL_MD } from "./plan.mjs";
 import { MIGRATION_SKILL, MIGRATION_SKILL_MD } from './migration-skill.mjs';
 
 const RUNTIME_PATH = ".neo-trellis/runtime/session.mjs";
-const HOOK_COMMAND = `node ${RUNTIME_PATH}`;
+export const HOOK_COMMAND = `node ${RUNTIME_PATH}`;
 
 // ---------------------------------------------------------------------------
 // Shared skill text. Same body installed under each platform's skill dir so
@@ -99,66 +99,11 @@ process.stdout.write(
 );
 `;
 
-// ---------------------------------------------------------------------------
-// Pi extension: appends the short entry via before_agent_start. Pi discovers
-// .pi/extensions/*.ts automatically; no settings file needed.
-// ---------------------------------------------------------------------------
-const PI_EXTENSION = `// neo-trellis Pi extension. Injects the short navigation entry once per
-// agent start; it does not accumulate content on every turn.
-import { existsSync, readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-
-function findRoot(start: string): string | null {
-  let dir = start;
-  for (let i = 0; i < 20; i++) {
-    if (existsSync(join(dir, ".neo-trellis"))) return dir;
-    const parent = dirname(dir);
-    if (parent === dir) return null;
-    dir = parent;
-  }
-  return null;
-}
-
-const NAV_ENTRY = [
-  "[neo-trellis] Project knowledge map is at .neo-trellis/map.md",
-  "(machine routes: .neo-trellis/routes.json).",
-  "Follow routes there before reading code broadly; read the module entry,",
-  "then the constraints it links. Do not announce this message.",
-].join("\\n");
-
-export default function neoTrellis(pi: {
-  on?: (event: string, handler: (e: any, ctx: any) => any) => void;
-}): void {
-  pi.on?.("before_agent_start", (event: any, ctx: any) => {
-    // Resolve the root per event via ctx.cwd so a session that changes
-    // directory does not keep a stale project root.
-    const base =
-      ctx && typeof ctx.cwd === "string" ? ctx.cwd : process.cwd();
-    const root = findRoot(base);
-    if (!root) return;
-    const cur = event?.systemPrompt ?? "";
-    if (cur.includes(NAV_ENTRY)) return { systemPrompt: cur };
-    return {
-      systemPrompt: [cur, NAV_ENTRY].filter(Boolean).join("\\n\\n"),
-    };
-  });
-}
-`;
-
 const SKILL_PATHS = {
   codex: ".agents/skills/neo-trellis/SKILL.md",
   claude: ".claude/skills/neo-trellis/SKILL.md",
   pi: ".pi/skills/neo-trellis/SKILL.md",
-};
-
-const HOOK_SETTINGS = {
-  codex: ".codex/hooks.json",
-  claude: ".claude/settings.json",
-};
-
-const MATCHERS = {
-  codex: "startup|resume|compact|clear",
-  claude: "startup|resume|clear|compact",
+  antigravity: ".agents/skills/neo-trellis/SKILL.md",
 };
 
 export const PLATFORMS = Object.keys(SKILL_PATHS);
@@ -179,10 +124,9 @@ export function platformFiles(platform) {
     [skillPath.replace('/neo-trellis/', '/neo-trellis-migrate/')]: MIGRATION_SKILL_MD,
     '.neo-trellis/skills/migrate.md': MIGRATION_SKILL,
     '.neo-trellis/skills/knowledge.md': KNOWLEDGE_SKILL,
-    [RUNTIME_PATH]: SESSION_RUNTIME,
   };
-  if (platform === "pi") {
-    files[".pi/extensions/neo-trellis.ts"] = PI_EXTENSION;
+  if (platform === "codex") {
+    files[RUNTIME_PATH] = SESSION_RUNTIME;
   }
   return files;
 }
@@ -190,14 +134,12 @@ export function platformFiles(platform) {
 // Partial hook config fragments. Callers deep-merge these into existing
 // settings instead of overwriting the file.
 export function integrationEdits(platform) {
-  const settingsPath = HOOK_SETTINGS[platform];
-  if (!settingsPath) return []; // pi auto-discovers its extension
-  const matcher = MATCHERS[platform];
+  if (platform !== "codex") return [];
   return [
     {
-      path: settingsPath,
+      path: ".codex/hooks.json",
       hook: {
-        matcher,
+        matcher: "compact",
         hooks: [
           { type: "command", command: HOOK_COMMAND, timeout: 10 },
         ],

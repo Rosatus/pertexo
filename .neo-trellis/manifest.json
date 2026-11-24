@@ -1,6 +1,7 @@
 {
   "version": 1,
   "platforms": [
+    "antigravity",
     "claude",
     "codex",
     "pi"
@@ -11,15 +12,14 @@
     ".neo-trellis/runtime/session.mjs": "0bfde15bb75cc799645bb6e68f3a1b639dfd5b5e6ebe3c09a2aed1bebdd1df1d",
     ".agents/skills/neo-trellis/SKILL.md": "7ed180b39292f08f87c1935cdffe83f33a77067500a54ff03cb98f36e9a8f8e3",
     ".pi/skills/neo-trellis/SKILL.md": "7ed180b39292f08f87c1935cdffe83f33a77067500a54ff03cb98f36e9a8f8e3",
-    ".pi/extensions/neo-trellis.ts": "07d4ff0f4ee5af379993d3ee0ccecb6619062515a8e449c0b2f82a9fabdd94d6",
     ".claude/skills/neo-trellis-prd/SKILL.md": "c99c2e6661a3f14b514b03e91f55220b6cb7165302c0629bde289999c11a79cb",
     ".neo-trellis/skills/prd.md": "04b970ecb899b4a904f923ec18dad6bbfe18c8c14df44f79ad849f98f813811e",
     ".agents/skills/neo-trellis-prd/SKILL.md": "c99c2e6661a3f14b514b03e91f55220b6cb7165302c0629bde289999c11a79cb",
     ".pi/skills/neo-trellis-prd/SKILL.md": "c99c2e6661a3f14b514b03e91f55220b6cb7165302c0629bde289999c11a79cb",
-    ".claude/skills/neo-trellis-migrate/SKILL.md": "65cf9c1ad6ab0cb4d398ca31d848e69b9dfdb89e9fc039642c252549c1db41cb",
-    ".neo-trellis/skills/migrate.md": "35f1f45a0ff7e4422384ce89614652e1e1f48e131a39a3bf88505b3e9d28502f",
-    ".agents/skills/neo-trellis-migrate/SKILL.md": "65cf9c1ad6ab0cb4d398ca31d848e69b9dfdb89e9fc039642c252549c1db41cb",
-    ".pi/skills/neo-trellis-migrate/SKILL.md": "65cf9c1ad6ab0cb4d398ca31d848e69b9dfdb89e9fc039642c252549c1db41cb",
+    ".claude/skills/neo-trellis-migrate/SKILL.md": "29ef67d630f9fa6a3c606dc7ccf85aee29dd8bca17a562b7b323de51b9a81bf0",
+    ".neo-trellis/skills/migrate.md": "c3226e5ccef7a1698a1b22b1480558086f022b164a9e47c0d744195b091255a4",
+    ".agents/skills/neo-trellis-migrate/SKILL.md": "29ef67d630f9fa6a3c606dc7ccf85aee29dd8bca17a562b7b323de51b9a81bf0",
+    ".pi/skills/neo-trellis-migrate/SKILL.md": "29ef67d630f9fa6a3c606dc7ccf85aee29dd8bca17a562b7b323de51b9a81bf0",
     ".claude/skills/neo-trellis-plan/SKILL.md": "0399f75871b5bc2a96e66193b0f0ae75941bbd2f92ea3da0bf1b3e622b1b6bc4",
     ".neo-trellis/skills/plan.md": "1619349ea210ce1821efd6529a910bc981b58b43211f6fbc1890384aa005fccc",
     ".agents/skills/neo-trellis-plan/SKILL.md": "0399f75871b5bc2a96e66193b0f0ae75941bbd2f92ea3da0bf1b3e622b1b6bc4",

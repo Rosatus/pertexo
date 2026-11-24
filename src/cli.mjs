@@ -3,6 +3,7 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { execFileSync } from 'node:child_process';
 import { planInstall, PLATFORMS } from './install.mjs';
+import { HOOK_COMMAND } from './platforms.mjs';
 import { planMigration, hasLegacyIntegration } from './migrate.mjs';
 import { inspectKnowledge, routeKnowledge } from './knowledge.mjs';
 import { applyPlan, read, digest, contentMatches } from './storage.mjs';
@@ -10,17 +11,17 @@ import { retirementBlockers } from './retirement.mjs';
 import { heading, section, row, list, step, finish, note, showPlan } from './terminal.mjs';
 
 const HELP = `
-  neo-trellis - scoped project knowledge for Codex, Claude Code and Pi
+  neo-trellis - scoped project knowledge for Codex, Claude Code, Pi and Antigravity
 
   Usage
     neo-trellis <command> [options]
 
   Commands
-    init      --codex --claude --pi   Install selected integrations
-    migrate   --codex --claude --pi   Import Trellis knowledge, retire its workflow
-    doctor                            Check installation, links and drift
-    route     [paths...]              Find knowledge for project-relative paths
-    status                            Route changed Git paths to knowledge
+    init      --codex --claude --pi --antigravity   Install selected integrations
+    migrate   --codex --claude --pi --antigravity   Import Trellis knowledge, retire its workflow
+    doctor                                          Check installation, links and drift
+    route     [paths...]                            Find knowledge for project-relative paths
+    status                                          Route changed Git paths to knowledge
 
   Options
     --cwd <dir>      Project directory (default: current)
@@ -38,7 +39,7 @@ const HELP = `
 `;
 export async function main(argv) {
   const { values, positionals } = parseArgs({ args: argv, allowPositionals: true, strict: true,
-    options: Object.fromEntries(['codex', 'claude', 'pi', 'dry-run', 'yes', 'verbose', 'json', 'keep-trellis', 'help', 'version'].map(key => [key, { type: 'boolean' }]).concat([['cwd', { type: 'string' }]])) });
+    options: Object.fromEntries([...PLATFORMS, 'dry-run', 'yes', 'verbose', 'json', 'keep-trellis', 'help', 'version'].map(key => [key, { type: 'boolean' }]).concat([['cwd', { type: 'string' }]])) });
   if (values.version) { console.log(JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version); return; }
   if (values.help || !positionals.length) { console.log(HELP); return; }
   const [command, ...args] = positionals;
@@ -115,12 +116,13 @@ export async function main(argv) {
         if (content === undefined) result.errors.push(`Missing integration: ${name}`);
         else if (digest(content) !== hash) result.warnings.push(`Modified integration: ${name}`);
       }
-      for (const platform of manifest.platforms) {
-        if (platform === 'pi') continue;
-        const name = platform === 'claude' ? '.claude/settings.json' : '.codex/hooks.json';
+      if (manifest.platforms.includes('codex')) {
+        const name = '.codex/hooks.json';
         const text = read(root, name);
-        const groups = text ? JSON.parse(text).hooks?.SessionStart : null;
-        if (!Array.isArray(groups) || !groups.some(group => Array.isArray(group.hooks) && group.hooks.some(hook => hook.command === 'node .neo-trellis/runtime/session.mjs'))) result.errors.push(`Missing SessionStart integration: ${name}`);
+        let parsed = null;
+        try { parsed = text ? JSON.parse(text) : null; } catch { parsed = null; }
+        const groups = parsed?.hooks?.SessionStart;
+        if (!Array.isArray(groups) || !groups.some(group => group?.matcher === 'compact' && Array.isArray(group.hooks) && group.hooks.some(hook => hook?.type === 'command' && hook.command === HOOK_COMMAND))) result.errors.push(`Missing SessionStart integration: ${name}`);
       }
     }
     result.warnings.push('Static checks cannot confirm host trust, enabled hook features, or actual hook delivery.');

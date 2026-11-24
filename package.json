@@ -1,7 +1,7 @@
 {
   "name": "neo-trellis",
   "version": "0.4.0",
-  "description": "Portable, scoped project knowledge for Codex, Claude Code and Pi",
+  "description": "Portable, scoped project knowledge for Codex, Claude Code, Pi and Antigravity",
   "type": "module",
   "license": "AGPL-3.0-only",
   "repository": {
@@ -16,6 +16,7 @@
     "codex",
     "claude-code",
     "pi",
+    "antigravity",
     "agent",
     "project-knowledge",
     "prd"

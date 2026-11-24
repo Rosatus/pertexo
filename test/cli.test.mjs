@@ -16,10 +16,12 @@ function run(root, ...args) { return spawnSync(process.execPath, [cli, ...args, 
 function put(root, name, text) { const dest = path.join(root, name); fs.mkdirSync(path.dirname(dest), { recursive: true }); fs.writeFileSync(dest, text); }
 test('CLI fresh init, doctor and route work in a directory with spaces', t => {
   const parent = fixture(t); const root = path.join(parent, 'project with spaces'); fs.mkdirSync(root);
-  assert.equal(run(root, 'init', '--codex', '--claude', '--pi', '--dry-run').status, 0);
+  assert.equal(run(root, 'init', '--codex', '--claude', '--pi', '--antigravity', '--dry-run').status, 0);
   assert.equal(fs.readdirSync(root).length, 0);
-  const installed = run(root, 'init', '--codex', '--claude', '--pi');
+  const installed = run(root, 'init', '--codex', '--claude', '--pi', '--antigravity');
   assert.equal(installed.status, 0, installed.stderr);
+  assert.equal(fs.existsSync(path.join(root, '.agents/hooks.json')), false);
+  assert.equal(fs.existsSync(path.join(root, '.pi/extensions/neo-trellis.ts')), false);
   assert.equal(run(root, 'doctor').status, 0);
   put(root, '.neo-trellis/routes.json', JSON.stringify({ version: 1, routes: [{ paths: ['src/'], knowledge: ['.neo-trellis/spec/index.md'] }] }));
   const routed = run(root, 'route', 'src/foo.mjs', '--json');
@@ -28,6 +30,15 @@ test('CLI fresh init, doctor and route work in a directory with spaces', t => {
   const nested = path.join(root, 'src'); fs.mkdirSync(nested);
   assert.equal(run(nested, 'doctor').status, 0);
   assert.deepEqual(JSON.parse(run(nested, 'route', 'src/foo.mjs', '--json').stdout).knowledge, ['.neo-trellis/spec/index.md']);
+});
+
+test('CLI antigravity and pi init pass doctor without hooks or session runtime', t => {
+  const root = fixture(t);
+  assert.equal(run(root, 'init', '--antigravity', '--pi').status, 0);
+  assert.equal(fs.existsSync(path.join(root, '.agents/hooks.json')), false);
+  assert.equal(fs.existsSync(path.join(root, '.pi/extensions/neo-trellis.ts')), false);
+  assert.equal(fs.existsSync(path.join(root, '.neo-trellis/runtime/session.mjs')), false);
+  assert.equal(run(root, 'doctor').status, 0);
 });
 test('migration previews without mutation; apply archives complete source and retires it', t => {
   const root = fixture(t);

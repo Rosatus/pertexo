@@ -4,14 +4,13 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import * as moduleApi from 'node:module';
 
-import { platformFiles, integrationEdits, PLATFORMS } from "../src/platforms.mjs";
+import {
+  platformFiles,
+  integrationEdits,
+  PLATFORMS,
+} from "../src/platforms.mjs";
 import { KNOWLEDGE_SKILL } from "../src/knowledge.mjs";
-
-const HERE = dirname(fileURLToPath(import.meta.url));
-const SRC = join(HERE, "..", "src");
 
 // ---------------------------------------------------------------------------
 // platformFiles
@@ -24,16 +23,17 @@ test("platformFiles returns expected skill paths per platform", () => {
     platformFiles("claude")[".claude/skills/neo-trellis/SKILL.md"],
   );
   assert.ok(platformFiles("pi")[".pi/skills/neo-trellis/SKILL.md"]);
+  assert.ok(
+    platformFiles("antigravity")[".agents/skills/neo-trellis/SKILL.md"],
+  );
 });
 
-test("every platform gets the hook runtime", () => {
-  for (const p of PLATFORMS) {
+test("only Codex installs a hook runtime", () => {
+  assert.ok(platformFiles("codex")[".neo-trellis/runtime/session.mjs"]);
+  for (const p of ["claude", "pi", "antigravity"]) {
     const files = platformFiles(p);
-    assert.ok(files[".neo-trellis/runtime/session.mjs"], p);
-    assert.match(
-      files[".neo-trellis/runtime/session.mjs"],
-      /node\.js|node:fs/,
-    );
+    assert.equal(files[".neo-trellis/runtime/session.mjs"], undefined, p);
+    assert.equal(files[".pi/extensions/neo-trellis.ts"], undefined, p);
   }
 });
 
@@ -47,14 +47,6 @@ test("skill body embeds KNOWLEDGE_SKILL, not a stale copy", () => {
   }
 });
 
-test("pi additionally installs the extension file; others do not", () => {
-  assert.ok(platformFiles("pi")[".pi/extensions/neo-trellis.ts"]);
-  assert.equal(
-    platformFiles("codex")[".pi/extensions/neo-trellis.ts"],
-    undefined,
-  );
-});
-
 test("unknown platform throws", () => {
   assert.throws(() => platformFiles("opencode"), /unknown platform/);
 });
@@ -62,41 +54,16 @@ test("unknown platform throws", () => {
 // ---------------------------------------------------------------------------
 // integrationEdits: partial fragments, never whole-file configs
 // ---------------------------------------------------------------------------
-test("claude edit targets settings.json with session matchers", () => {
-  const [edit] = integrationEdits("claude");
-  assert.equal(edit.path, ".claude/settings.json");
-  assert.equal(edit.hook.matcher, "startup|resume|clear|compact");
-  assert.equal(
-    edit.hook.hooks[0].command,
-    "node .neo-trellis/runtime/session.mjs",
-  );
-  assert.equal(edit.hook.hooks[0].timeout, 10);
-});
-
 test("codex edit targets hooks.json", () => {
   const [edit] = integrationEdits("codex");
   assert.equal(edit.path, ".codex/hooks.json");
-  assert.match(edit.hook.matcher, /startup/);
-  assert.match(edit.hook.matcher, /compact/);
+  assert.equal(edit.hook.matcher, "compact");
 });
 
-test("pi needs no settings edit (auto-discovery)", () => {
+test("claude, pi and antigravity need no hook edits", () => {
+  assert.deepEqual(integrationEdits("claude"), []);
   assert.deepEqual(integrationEdits("pi"), []);
-});
-
-test('Pi extension executes, deduplicates and resolves context cwd per event', { skip: !moduleApi.stripTypeScriptTypes }, async t => {
-  const root = mkdtempSync(join(tmpdir(), 'neo-pi-'));
-  t.after(() => rmSync(root, { recursive: true, force: true }));
-  const project = join(root, 'project');
-  mkdirSync(join(project, '.neo-trellis'), { recursive: true });
-  const js = moduleApi.stripTypeScriptTypes(platformFiles('pi')['.pi/extensions/neo-trellis.ts']);
-  const extension = await import('data:text/javascript;base64,' + Buffer.from(js).toString('base64'));
-  let callback;
-  extension.default({ on(event, handler) { assert.equal(event, 'before_agent_start'); callback = handler; } });
-  const first = callback({ systemPrompt: 'User prompt' }, { cwd: project });
-  assert.match(first.systemPrompt, /map\.md/);
-  assert.deepEqual(callback(first, { cwd: project }), first);
-  assert.equal(callback({ systemPrompt: 'User prompt' }, { cwd: root }), undefined);
+  assert.deepEqual(integrationEdits("antigravity"), []);
 });
 
 // ---------------------------------------------------------------------------
@@ -116,12 +83,12 @@ function fixture(routes = []) {
   return dir;
 }
 
-function runHook(root, execCwd, stdinText) {
-  const files = platformFiles("claude");
+function runHook(root, execCwd, stdinText, extraArgs = []) {
+  const files = platformFiles("codex");
   const runtime = join(root, ".neo-trellis", "runtime", "session.mjs");
   mkdirSync(dirname(runtime), { recursive: true });
   writeFileSync(runtime, files[".neo-trellis/runtime/session.mjs"]);
-  const out = execFileSync("node", [runtime], {
+  const out = execFileSync("node", [runtime, ...extraArgs], {
     cwd: execCwd,
     input: stdinText,
     encoding: "utf8",
@@ -215,7 +182,7 @@ test("non-string cwd falls back to process.cwd()", () => {
 
 test("exits silently with no .neo-trellis root", () => {
   const dir = mkdtempSync(join(tmpdir(), "neotrellis-none-"));
-  const files = platformFiles("claude");
+  const files = platformFiles("codex");
   const runtime = join(dir, "runtime", "session.mjs");
   mkdirSync(dirname(runtime), { recursive: true });
   writeFileSync(runtime, files[".neo-trellis/runtime/session.mjs"]);

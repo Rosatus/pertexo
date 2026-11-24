@@ -108,3 +108,87 @@ test('apply failure restores removed directories and overwritten files', t => {
   assert.equal(fs.readFileSync(path.join(root, 'old/runtime'), 'utf8'), 'legacy');
   assert.equal(fs.existsSync(path.join(root, 'second')), false);
 });
+
+test('antigravity and pi install skills without hooks or runtime, and coexist with codex', t => {
+  const root = fixture(t);
+  applyPlan(root, planInstall(root, ['antigravity', 'pi']));
+  assert.equal(read(root, '.agents/skills/neo-trellis-prd/SKILL.md'), PRD_SKILL_MD);
+  assert.equal(read(root, '.agents/skills/neo-trellis-plan/SKILL.md'), PLAN_SKILL_MD);
+  assert.equal(read(root, '.agents/skills/neo-trellis-migrate/SKILL.md'), MIGRATION_SKILL_MD);
+  assert.equal(read(root, '.pi/skills/neo-trellis-prd/SKILL.md'), PRD_SKILL_MD);
+  assert.equal(read(root, '.agents/hooks.json'), undefined);
+  assert.equal(read(root, '.pi/extensions/neo-trellis.ts'), undefined);
+  assert.equal(read(root, '.neo-trellis/runtime/session.mjs'), undefined);
+  assert.equal(read(root, '.codex/hooks.json'), undefined);
+  assert.equal(read(root, 'CLAUDE.md'), undefined);
+  assert.equal(applyPlan(root, planInstall(root, ['antigravity', 'pi'])).changed, 0);
+  // Adding codex shares .agents/skills cleanly and adds the session runtime.
+  applyPlan(root, planInstall(root, ['codex']));
+  assert.ok(read(root, '.codex/hooks.json'));
+  assert.ok(read(root, '.neo-trellis/runtime/session.mjs'));
+  assert.equal(applyPlan(root, planInstall(root, ['codex', 'antigravity', 'pi'])).changed, 0);
+});
+
+test('upgrading legacy pi retires unmodified extension and unused runtime, keeping locally modified ones', t => {
+  const root = fixture(t);
+  const oldExt = '// legacy pi extension\n';
+  const oldRuntime = '// legacy runtime\n';
+  const manifest = {
+    version: 1,
+    platforms: ['pi'],
+    managed: {
+      'other-integration.txt': digest('keep'),
+      '.pi/extensions/neo-trellis.ts': digest(oldExt),
+      '.neo-trellis/runtime/session.mjs': digest(oldRuntime),
+    },
+  };
+  for (const [file, text] of Object.entries({
+    'other-integration.txt': 'keep',
+    '.pi/extensions/neo-trellis.ts': oldExt,
+    '.neo-trellis/runtime/session.mjs': oldRuntime,
+    '.neo-trellis/manifest.json': JSON.stringify(manifest),
+  })) {
+    fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+    fs.writeFileSync(path.join(root, file), text);
+  }
+  applyPlan(root, planInstall(root, ['pi']));
+  assert.equal(read(root, '.pi/extensions/neo-trellis.ts'), undefined);
+  assert.equal(read(root, '.neo-trellis/runtime/session.mjs'), undefined);
+  assert.equal(read(root, 'other-integration.txt'), 'keep');
+  const updated = JSON.parse(read(root, '.neo-trellis/manifest.json'));
+  assert.equal(updated.managed['.pi/extensions/neo-trellis.ts'], undefined);
+  assert.equal(updated.managed['.neo-trellis/runtime/session.mjs'], undefined);
+
+  // Locally modified retired file is preserved and noted rather than deleted.
+  const customRoot = fixture(t);
+  for (const [file, text] of Object.entries({
+    '.pi/extensions/neo-trellis.ts': oldExt + '// user edit\n',
+    '.neo-trellis/manifest.json': JSON.stringify({
+      version: 1,
+      platforms: ['pi'],
+      managed: { '.pi/extensions/neo-trellis.ts': digest(oldExt) },
+    }),
+  })) {
+    fs.mkdirSync(path.dirname(path.join(customRoot, file)), { recursive: true });
+    fs.writeFileSync(path.join(customRoot, file), text);
+  }
+  const plan = planInstall(customRoot, ['pi']);
+  assert.ok(plan.notes.some(n => n.includes('.pi/extensions/neo-trellis.ts')));
+  applyPlan(customRoot, plan);
+  assert.equal(read(customRoot, '.pi/extensions/neo-trellis.ts'), oldExt + '// user edit\n');
+});
+
+test('upgrading Claude removes the legacy command and keeps sibling hooks', t => {
+  const root = fixture(t);
+  applyPlan(root, planInstall(root, ['claude']));
+  assert.equal(read(root, '.claude/settings.json'), undefined);
+  const userHook = { type: 'command', command: 'echo user' };
+  const config = { env: { CUSTOM: '1' }, hooks: { SessionStart: [{ matcher: 'clear', hooks: [userHook] }] } };
+  const legacy = structuredClone(config);
+  legacy.hooks.SessionStart[0].hooks.push({ type: 'command', command: 'node .neo-trellis/runtime/session.mjs', timeout: 10 });
+  fs.writeFileSync(path.join(root, '.claude/settings.json'), JSON.stringify(legacy).replaceAll('/', '\\/'));
+  applyPlan(root, planInstall(root, ['claude']));
+  assert.deepEqual(JSON.parse(read(root, '.claude/settings.json')), config);
+  assert.equal(read(root, '.neo-trellis/runtime/session.mjs'), undefined);
+  assert.equal(applyPlan(root, planInstall(root, ['claude'])).changed, 0);
+});

@@ -12,10 +12,10 @@ reorganizing files, or writing review notes.
 
 - Before import: the map and migration report may not exist. Inspect the
   original .trellis and host configuration to identify the project and needed
-  supported integrations (Codex, Claude, Pi); do not install all by default.
+  supported integrations (Codex, Claude, Pi, Antigravity); do not install all by default.
   Use the available neo-trellis CLI, or npx neo-trellis if not installed.
   Run neo-trellis migrate --cwd <project> with the selected --codex, --claude,
-  and/or --pi flags to preview. Review its removals, backups and warnings.
+  --pi, and/or --antigravity flags to preview. Review its removals, backups and warnings.
   Applying archives the entire original .trellis into a verified ZIP under
   .neo-trellis-backups/ before changes, then removes the directory after import
   and dependency checks pass. Explain this previewed behavior. Use
