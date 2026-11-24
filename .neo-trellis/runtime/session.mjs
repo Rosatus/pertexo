@@ -56,8 +56,8 @@ const root = findRoot(cwd);
 if (!root) process.exit(0);
 
 const text = navigation(source);
-// Codex and Claude both read the nested hookSpecificOutput shape; the
-// hookEventName echoes the incoming event name, not the source.
+// Codex reads the nested hookSpecificOutput shape; hookEventName echoes
+// the incoming event name, not the source.
 const hookEventName =
   typeof input.hook_event_name === "string"
     ? input.hook_event_name

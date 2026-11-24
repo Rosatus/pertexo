@@ -40,6 +40,23 @@ test('CLI antigravity and pi init pass doctor without hooks or session runtime',
   assert.equal(fs.existsSync(path.join(root, '.neo-trellis/runtime/session.mjs')), false);
   assert.equal(run(root, 'doctor').status, 0);
 });
+
+test('CLI doctor distinguishes outdated Codex matcher from missing hook', t => {
+  const root = fixture(t);
+  assert.equal(run(root, 'init', '--codex').status, 0);
+  put(root, '.codex/hooks.json', JSON.stringify({
+    hooks: {
+      SessionStart: [{ matcher: 'startup|resume|compact|clear', hooks: [{ type: 'command', command: 'node .neo-trellis/runtime/session.mjs', timeout: 10 }] }],
+    },
+  }));
+  const outdated = run(root, 'doctor', '--json');
+  assert.equal(outdated.status, 1);
+  assert.ok(JSON.parse(outdated.stdout).errors.some(e => /Outdated SessionStart matcher/.test(e)));
+  put(root, '.codex/hooks.json', JSON.stringify({ hooks: {} }));
+  const missing = run(root, 'doctor', '--json');
+  assert.equal(missing.status, 1);
+  assert.ok(JSON.parse(missing.stdout).errors.some(e => /Missing SessionStart integration/.test(e)));
+});
 test('migration previews without mutation; apply archives complete source and retires it', t => {
   const root = fixture(t);
   put(root, 'AGENTS.md', '<!-- TRELLIS:START -->\n# Trellis Instructions\nManaged by Trellis.\n<!-- TRELLIS:END -->\n');

@@ -59,7 +59,12 @@ export function planInstall(root, selected, base = { writes: new Map(), removals
       else if (!removed) continue;
       if (!config.hooks.SessionStart.length) delete config.hooks.SessionStart;
       if (!Object.keys(config.hooks).length) delete config.hooks;
-      writes.set(edit.path, JSON.stringify(config, null, 2) + '\n');
+      if (!edit.hook && !Object.keys(config).length) {
+        writes.delete(edit.path);
+        if (!removals.includes(edit.path)) removals.push(edit.path);
+      } else {
+        writes.set(edit.path, JSON.stringify(config, null, 2) + '\n');
+      }
     }
   }
   for (const name of ['.pi/extensions/neo-trellis.ts', '.neo-trellis/runtime/session.mjs']) {

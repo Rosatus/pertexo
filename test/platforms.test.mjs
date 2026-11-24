@@ -83,12 +83,12 @@ function fixture(routes = []) {
   return dir;
 }
 
-function runHook(root, execCwd, stdinText, extraArgs = []) {
+function runHook(root, execCwd, stdinText) {
   const files = platformFiles("codex");
   const runtime = join(root, ".neo-trellis", "runtime", "session.mjs");
   mkdirSync(dirname(runtime), { recursive: true });
   writeFileSync(runtime, files[".neo-trellis/runtime/session.mjs"]);
-  const out = execFileSync("node", [runtime, ...extraArgs], {
+  const out = execFileSync("node", [runtime], {
     cwd: execCwd,
     input: stdinText,
     encoding: "utf8",

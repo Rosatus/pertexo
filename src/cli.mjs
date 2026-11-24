@@ -122,7 +122,10 @@ export async function main(argv) {
         let parsed = null;
         try { parsed = text ? JSON.parse(text) : null; } catch { parsed = null; }
         const groups = parsed?.hooks?.SessionStart;
-        if (!Array.isArray(groups) || !groups.some(group => group?.matcher === 'compact' && Array.isArray(group.hooks) && group.hooks.some(hook => hook?.type === 'command' && hook.command === HOOK_COMMAND))) result.errors.push(`Missing SessionStart integration: ${name}`);
+        const hasCommand = Array.isArray(groups) && groups.some(group => Array.isArray(group.hooks) && group.hooks.some(hook => hook?.type === 'command' && hook.command === HOOK_COMMAND));
+        const hasCompact = Array.isArray(groups) && groups.some(group => group?.matcher === 'compact' && Array.isArray(group.hooks) && group.hooks.some(hook => hook?.type === 'command' && hook.command === HOOK_COMMAND));
+        if (!hasCommand) result.errors.push(`Missing SessionStart integration: ${name}`);
+        else if (!hasCompact) result.errors.push(`Outdated SessionStart matcher (expected "compact"; re-run init --codex): ${name}`);
       }
     }
     result.warnings.push('Static checks cannot confirm host trust, enabled hook features, or actual hook delivery.');

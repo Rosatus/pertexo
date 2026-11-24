@@ -9,7 +9,7 @@
   "managed": {
     ".claude/skills/neo-trellis/SKILL.md": "7ed180b39292f08f87c1935cdffe83f33a77067500a54ff03cb98f36e9a8f8e3",
     ".neo-trellis/skills/knowledge.md": "eb7a1fe38c78cac5566591703338419698d1332ff9045e7164786cd9d9d4d8e2",
-    ".neo-trellis/runtime/session.mjs": "0bfde15bb75cc799645bb6e68f3a1b639dfd5b5e6ebe3c09a2aed1bebdd1df1d",
+    ".neo-trellis/runtime/session.mjs": "696f10338eebfcccab966e7fa364609e0232e62abb7aa6f0e2ccf6298d6a9c1d",
     ".agents/skills/neo-trellis/SKILL.md": "7ed180b39292f08f87c1935cdffe83f33a77067500a54ff03cb98f36e9a8f8e3",
     ".pi/skills/neo-trellis/SKILL.md": "7ed180b39292f08f87c1935cdffe83f33a77067500a54ff03cb98f36e9a8f8e3",
     ".claude/skills/neo-trellis-prd/SKILL.md": "c99c2e6661a3f14b514b03e91f55220b6cb7165302c0629bde289999c11a79cb",

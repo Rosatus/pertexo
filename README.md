@@ -99,7 +99,7 @@ neo-trellis init --codex
 | Pi | `.pi/skills/` | AGENTS.md |
 | Antigravity (App / CLI) | `.agents/skills/` | AGENTS.md |
 
-入口只提示知识的位置。Codex 仅在 `compact` 后通过 `SessionStart` hook 提醒重新加载相关知识。Claude Code 通过根目录 `CLAUDE.md` 加载项目导航，并在压缩后重读。Pi 与 Antigravity（App 与 CLI 共用工作区配置）均原生自动加载 `AGENTS.md` ，因此不安装多余的静态 hook 或扩展。
+入口只提示知识的位置。Codex 仅在 `compact` 后通过 `SessionStart` hook 提醒重新加载相关知识。Claude Code 通过根目录 `CLAUDE.md` 加载项目导航，并在压缩后重读。Pi 与 Antigravity（App 与 CLI 共用工作区配置）均原生自动加载 `AGENTS.md`，因此不安装多余的静态 hook 或扩展。已安装 `--codex` 的项目可直接用于 Antigravity，无需重复安装。
 
 宿主的信任设置、hook 开关和版本会影响实际加载。`doctor` 能检查静态安装状态，不能代替真实会话验证。
 

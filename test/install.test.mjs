@@ -191,4 +191,17 @@ test('upgrading Claude removes the legacy command and keeps sibling hooks', t =>
   assert.deepEqual(JSON.parse(read(root, '.claude/settings.json')), config);
   assert.equal(read(root, '.neo-trellis/runtime/session.mjs'), undefined);
   assert.equal(applyPlan(root, planInstall(root, ['claude'])).changed, 0);
+
+  // When .claude/settings.json only held the legacy hook, remove the empty file cleanly.
+  const emptyRoot = fixture(t);
+  applyPlan(emptyRoot, planInstall(emptyRoot, ['claude']));
+  fs.mkdirSync(path.join(emptyRoot, '.claude'), { recursive: true });
+  fs.writeFileSync(path.join(emptyRoot, '.claude/settings.json'), JSON.stringify({
+    hooks: {
+      SessionStart: [{ matcher: 'startup|resume|clear|compact', hooks: [{ type: 'command', command: 'node .neo-trellis/runtime/session.mjs', timeout: 10 }] }],
+    },
+  }));
+  applyPlan(emptyRoot, planInstall(emptyRoot, ['claude']));
+  assert.equal(read(emptyRoot, '.claude/settings.json'), undefined);
+  assert.equal(applyPlan(emptyRoot, planInstall(emptyRoot, ['claude'])).changed, 0);
 });

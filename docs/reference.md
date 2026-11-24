@@ -40,7 +40,7 @@ CLAUDE.md                         Claude 的同源通用路由（选择 Claude �
 
 ## 知识如何维护
 
-同一份内部 skill 安装到三个平台各自的 skill 目录。它在以下时机工作：进入新代码范围、用户给出明确纠正、验证暴露反直觉边界，以及一轮逻辑修改结束。
+同一份内部 skill 安装到各支持平台各自的 skill 目录。它在以下时机工作：进入新代码范围、用户给出明确纠正、验证暴露反直觉边界，以及一轮逻辑修改结束。
 
 - **事实跟随实现：** 路径、职责、依赖变化时更新相关文档。
 - **契约约束实现：** 代码与兼容承诺、外部约定冲突时，不能静默改规范迎合代码。
@@ -69,7 +69,7 @@ neo-trellis doctor
 | Pi | `.pi/skills/neo-trellis/`、`AGENTS.md` | 依赖宿主自动加载 `AGENTS.md` 与 skill，不安装重复的静态扩展 |
 | Antigravity | `.agents/skills/neo-trellis/`、`AGENTS.md` | App 与 CLI 共用工作区配置；依赖宿主自动加载 `AGENTS.md` 与 skill，不安装重复的静态 hook |
 
-Codex 仅匹配 `SessionStart` 的 `compact` 来源，启动导航由 `AGENTS.md` 提供。Claude Code 使用根目录 `CLAUDE.md`；升级时清理旧的 neo-trellis `SessionStart` 命令。Pi 与 Antigravity 宿主本身已自动加载 `AGENTS.md` ，因此不安装重复的开局 hook/扩展；升级旧版 Pi 安装时会自动备份并清理未手工修改的 `.pi/extensions/neo-trellis.ts`。
+Codex 仅匹配 `SessionStart` 的 `compact` 来源，启动导航由 `AGENTS.md` 提供。Claude Code 使用根目录 `CLAUDE.md`；升级时清理旧的 neo-trellis `SessionStart` 命令（若 `.claude/settings.json` 因此变空则一并移除）。Pi 与 Antigravity 宿主本身已自动加载 `AGENTS.md`，因此不安装重复的开局 hook/扩展；升级旧版 Pi 安装时会自动备份并清理未手工修改的 `.pi/extensions/neo-trellis.ts`。已安装 `--codex` 的项目可直接用于 Antigravity，无需重复安装。
 
 Codex 可能需要在用户配置启用 hooks、信任项目并在 `/hooks` 批准 hook。CLI 不改用户级配置。`doctor` 仅检查静态配置，不能确认真实宿主已加载或批准。自动加载方式也受宿主版本影响。
 
@@ -81,7 +81,7 @@ Codex 可能需要在用户配置启用 hooks、信任项目并在 `/hooks` 批�
 
 计划文档属于项目。用“列出项目计划”“查看某计划进度”“继续某计划的某项”按需读取。PRD 记录父计划与条目 ID，计划保留 PRD ID。以同一 ID 核对 active/archive 中的正文状态和验收证据，可修复归档与回写之间的中断。整组交付还要通过从真实入口执行的计划级验收。会话压缩后可按计划接手，宿主关闭后再次启动或调度仍由宿主负责。
 
-三平台均安装 `neo-trellis-prd`，AGENTS.md 的通用路由也指向
+各支持平台均安装 `neo-trellis-prd`，AGENTS.md 的通用路由也指向
 `.neo-trellis/skills/prd.md`。收到用户 PRD、产品功能需求，或继续对应 PRD 时使用；普通小修复不强制走此流程。
 
 1. **先 grill：** 自行查证项目事实，按决策依赖分轮询问关键问题，提供建议，等待用户回答。复用已确认的信息，不反复询问。
