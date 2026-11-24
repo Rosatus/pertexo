@@ -143,8 +143,10 @@ test('retirement ignores Git-ignored output and nested repositories but not loca
   assert.equal(result.retired, true);
   const other = setup(t);
   if (spawnSync('git', ['init', '-q'], { cwd: other }).status !== 0) return;
-  put(other, '.gitignore', '.codex/\n');
+  put(other, '.gitignore', '.codex/\nGEMINI.md\n');
+  put(other, 'GEMINI.md', 'Run .trellis/scripts/start.py');
   put(other, '.codex/config.toml', 'command = "python .trellis/scripts/run.py"\n');
   const blocked = applyPlan(other, plan(other));
   assert.ok(blocked.blockers.some(x => x.includes('.codex/config.toml')));
+  assert.ok(blocked.blockers.some(x => x.includes('GEMINI.md')));
 });

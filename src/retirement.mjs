@@ -3,7 +3,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 
 const HOST_DIRS = ['.agents', '.claude', '.codex', '.pi', '.opencode', '.cursor', '.gemini'];
-const isHostPath = name => /^(?:AGENTS|CLAUDE)\.md$/.test(name) || HOST_DIRS.some(dir => name === dir || name.startsWith(dir + '/'));
+const isHostPath = name => /^(?:AGENTS|CLAUDE|GEMINI)\.md$/.test(name) || HOST_DIRS.some(dir => name === dir || name.startsWith(dir + '/'));
 
 // Git already knows which paths are tracked or ordinary untracked work. Ignored
 // build/evidence output is not an executable project dependency, except local
@@ -46,7 +46,7 @@ export function retirementBlockers(root, plan) {
   const nested = nestedRepositories(root);
   const insideNested = name => nested.some(repo => name === repo || name.startsWith(repo + '/'));
   const eligible = name => /\.(?:json|toml|ya?ml|[cm]?js|tsx?|py|sh|ps1|bat|cmd|gd|cfg|ini|rs|go|rb|php|cs|cpp|c|h)$/i.test(name)
-    || /(?:^|\/)(?:AGENTS|CLAUDE|SKILL)\.md$/.test(name)
+    || /(?:^|\/)(?:AGENTS|CLAUDE|GEMINI|SKILL)\.md$/.test(name)
     || /^\.(?:agents|claude|codex|pi|opencode|cursor|gemini)\/.*\.md$/i.test(name);
   const skip = name => name.split('/').some(part => ignored.has(part)) || privateStores.some(p => name === p || name.startsWith(p + '/'))
     || removed(name) || managed.has(name) || insideNested(name);
