@@ -6,7 +6,7 @@
 import { KNOWLEDGE_SKILL } from "./knowledge.mjs";
 import { PRD_SKILL, PRD_SKILL_MD } from "./prd.mjs";
 import { PLAN_SKILL, PLAN_SKILL_MD } from "./plan.mjs";
-import { MIGRATION_SKILL, MIGRATION_SKILL_MD } from './migration-skill.mjs';
+import { REVIEW_SKILL, REVIEW_SKILL_MD } from "./review.mjs";
 
 const RUNTIME_PATH = ".neo-trellis/runtime/session.mjs";
 export const HOOK_COMMAND = `node ${RUNTIME_PATH}`;
@@ -17,10 +17,8 @@ export const HOOK_COMMAND = `node ${RUNTIME_PATH}`;
 // ---------------------------------------------------------------------------
 const SKILL_MD = `---
 name: neo-trellis
-description: Navigate and maintain scoped knowledge in projects using .neo-trellis. Use when starting or resuming project work, entering a new code area, building the initial map, receiving an evidence-backed correction, or finishing changes that may affect recorded knowledge. Locate plans when relevant to the current work.
+description: Navigate scoped knowledge, build a map, record corrections and update knowledge after development.
 ---
-
-# Neo-Trellis
 
 ${KNOWLEDGE_SKILL}`;
 
@@ -59,15 +57,11 @@ function findRoot(start) {
 
 function navigation(source) {
   const lines = [
-    "[neo-trellis] Project knowledge map is at .neo-trellis/map.md",
-    "(machine routes: .neo-trellis/routes.json).",
-    "Follow routes there before reading code broadly; read the module entry,",
-    "then the constraints it links. Do not announce this message.",
+    "[neo-trellis] Direction review: .neo-trellis/skills/review.md before history.",
+    "Development: .neo-trellis/map.md and .neo-trellis/routes.json.",
   ];
   if (source === "compact" || source === "resume") {
-    lines.push(
-      "Context was reset: reload the relevant module entry before continuing.",
-    );
+    lines.push("Recover the phase and any preliminary finding. Only for development, reload the relevant module entry.");
   }
   return lines.join("\n");
 }
@@ -117,12 +111,12 @@ export function platformFiles(platform) {
   }
   const files = {
     [skillPath]: SKILL_MD,
+    [skillPath.replace('/neo-trellis/', '/neo-trellis-review/')]: REVIEW_SKILL_MD,
+    '.neo-trellis/skills/review.md': REVIEW_SKILL,
     [skillPath.replace('/neo-trellis/', '/neo-trellis-plan/')]: PLAN_SKILL_MD,
     '.neo-trellis/skills/plan.md': PLAN_SKILL,
     [skillPath.replace('/neo-trellis/', '/neo-trellis-prd/')]: PRD_SKILL_MD,
     '.neo-trellis/skills/prd.md': PRD_SKILL,
-    [skillPath.replace('/neo-trellis/', '/neo-trellis-migrate/')]: MIGRATION_SKILL_MD,
-    '.neo-trellis/skills/migrate.md': MIGRATION_SKILL,
     '.neo-trellis/skills/knowledge.md': KNOWLEDGE_SKILL,
   };
   if (platform === "codex") {

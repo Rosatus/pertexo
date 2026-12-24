@@ -7,7 +7,6 @@ import { planInstall } from '../src/install.mjs';
 import { applyPlan, digest, read, safePath } from '../src/storage.mjs';
 import { PRD_SKILL_MD, PRD_SKILL } from '../src/prd.mjs';
 import { PLAN_SKILL_MD, PLAN_SKILL } from '../src/plan.mjs';
-import { MIGRATION_SKILL_MD } from '../src/migration-skill.mjs';
 
 function fixture(t) { const root = fs.mkdtempSync(path.join(os.tmpdir(), 'neo-install-')); t.after(() => fs.rmSync(root, { recursive: true, force: true })); return root; }
 test('PRD skill installs on all hosts and reinit preserves user PRDs', t => {
@@ -15,7 +14,6 @@ test('PRD skill installs on all hosts and reinit preserves user PRDs', t => {
   applyPlan(root, planInstall(root, ['codex', 'claude', 'pi']));
   for (const dir of ['.agents', '.claude', '.pi']) {
     assert.equal(read(root, `${dir}/skills/neo-trellis-prd/SKILL.md`), PRD_SKILL_MD);
-    assert.equal(read(root, `${dir}/skills/neo-trellis-migrate/SKILL.md`), MIGRATION_SKILL_MD);
   }
   assert.equal(read(root, '.neo-trellis/skills/prd.md'), PRD_SKILL);
   for (const state of ['drafts', 'active', 'archive']) {
@@ -30,6 +28,37 @@ test('PRD skill installs on all hosts and reinit preserves user PRDs', t => {
   fs.appendFileSync(path.join(root, '.agents/skills/neo-trellis-prd/SKILL.md'), '\nUser customization');
   assert.throws(() => planInstall(root, ['codex']), /Locally modified integration/);
 });
+test('retiring managed skills preserves edits and unrelated files, and backs up originals', t => {
+  const root = fixture(t);
+  const name = '.agents/skills/neo-trellis-migrate/SKILL.md';
+  const custom = '.neo-trellis/skills/migrate.md';
+  const managed = { [name]: digest('original'), [custom]: digest('original') };
+  const files = {
+    [name]: 'original', [custom]: 'edited',
+    '.agents/skills/neo-trellis-migrate/notes.md': 'local notes',
+    '.pi/skills/neo-trellis-migrate/SKILL.md': 'not managed',
+    '.neo-trellis/manifest.json': JSON.stringify({ version: 1, platforms: ['codex'], managed }),
+  };
+  for (const [file, text] of Object.entries(files)) {
+    fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+    fs.writeFileSync(path.join(root, file), text);
+  }
+  const plan = planInstall(root, []);
+  assert.deepEqual(plan.removals, [name]);
+  assert.ok(plan.notes.some(note => note.includes(custom)));
+  assert.equal(read(root, name), 'original');
+  const { backup } = applyPlan(root, plan);
+  assert.equal(read(root, name), undefined);
+  assert.equal(read(root, backup + '/files/' + name), 'original');
+  assert.equal(read(root, custom), 'edited');
+  assert.equal(read(root, '.agents/skills/neo-trellis-migrate/notes.md'), 'local notes');
+  assert.equal(read(root, '.pi/skills/neo-trellis-migrate/SKILL.md'), 'not managed');
+  const updated = JSON.parse(read(root, '.neo-trellis/manifest.json'));
+  assert.equal(updated.managed[name], undefined);
+  assert.equal(updated.managed[custom], undefined);
+  assert.equal(applyPlan(root, planInstall(root, [])).changed, 0);
+});
+
 test('install preserves custom instructions and hooks, rerun is idempotent', t => {
   const root = fixture(t);
   fs.writeFileSync(path.join(root, 'AGENTS.md'), '# User instructions\n');
@@ -114,7 +143,6 @@ test('antigravity and pi install skills without hooks or runtime, and coexist wi
   applyPlan(root, planInstall(root, ['antigravity', 'pi']));
   assert.equal(read(root, '.agents/skills/neo-trellis-prd/SKILL.md'), PRD_SKILL_MD);
   assert.equal(read(root, '.agents/skills/neo-trellis-plan/SKILL.md'), PLAN_SKILL_MD);
-  assert.equal(read(root, '.agents/skills/neo-trellis-migrate/SKILL.md'), MIGRATION_SKILL_MD);
   assert.equal(read(root, '.pi/skills/neo-trellis-prd/SKILL.md'), PRD_SKILL_MD);
   assert.equal(read(root, '.agents/hooks.json'), undefined);
   assert.equal(read(root, '.pi/extensions/neo-trellis.ts'), undefined);

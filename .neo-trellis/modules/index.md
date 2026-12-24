@@ -3,12 +3,5 @@
 - [安装与 CLI](install.md)
 - [知识层](knowledge.md)
 - [平台集成](platforms.md)
-- [Trellis 迁移](migration.md)
 
-One file per module: `modules/<name>.md`. Each file should cover:
-
-- Purpose and boundaries (what it does and deliberately does not do)
-- Key entry points and important code paths
-- Dependencies on other modules / external contracts it must satisfy
-- Constraints and counter-intuitive traps ("common misjudgment -> correct
-  behavior -> evidence")
+按模块记录职责、入口、依赖和有证据的易错点。将目标、实际观察、当前方案和待验证的假设分开。链接适用的外部约定和共享契约，重要决策说明何时应复核。

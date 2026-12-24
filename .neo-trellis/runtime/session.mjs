@@ -29,15 +29,11 @@ function findRoot(start) {
 
 function navigation(source) {
   const lines = [
-    "[neo-trellis] Project knowledge map is at .neo-trellis/map.md",
-    "(machine routes: .neo-trellis/routes.json).",
-    "Follow routes there before reading code broadly; read the module entry,",
-    "then the constraints it links. Do not announce this message.",
+    "[neo-trellis] Direction review: .neo-trellis/skills/review.md before history.",
+    "Development: .neo-trellis/map.md and .neo-trellis/routes.json.",
   ];
   if (source === "compact" || source === "resume") {
-    lines.push(
-      "Context was reset: reload the relevant module entry before continuing.",
-    );
+    lines.push("Recover the phase and any preliminary finding. Only for development, reload the relevant module entry.");
   }
   return lines.join("\n");
 }

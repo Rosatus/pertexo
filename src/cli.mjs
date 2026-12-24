@@ -4,10 +4,8 @@ import { parseArgs } from 'node:util';
 import { execFileSync } from 'node:child_process';
 import { planInstall, PLATFORMS } from './install.mjs';
 import { HOOK_COMMAND } from './platforms.mjs';
-import { planMigration, hasLegacyIntegration } from './migrate.mjs';
 import { inspectKnowledge, routeKnowledge } from './knowledge.mjs';
 import { applyPlan, read, digest, contentMatches } from './storage.mjs';
-import { retirementBlockers } from './retirement.mjs';
 import { heading, section, row, list, step, finish, note, showPlan } from './terminal.mjs';
 
 const HELP = `
@@ -18,88 +16,61 @@ const HELP = `
 
   Commands
     init      --codex --claude --pi --antigravity   Install selected integrations
-    migrate   --codex --claude --pi --antigravity   Import Trellis knowledge, retire its workflow
     doctor                                          Check installation, links and drift
     route     [paths...]                            Find knowledge for project-relative paths
     status                                          Route changed Git paths to knowledge
 
   Options
     --cwd <dir>      Project directory (default: current)
-    --dry-run        Preview without writing (migrate previews by default)
-    --yes            Apply a migration after reviewing its preview
-    --keep-trellis   Keep the original .trellis after migration
+    --dry-run        Preview without writing
     --verbose        Show full file and note lists
     --json           Emit one machine-readable result object
     --help, --version
 
-  Migration archives the complete .trellis into a verified ZIP before changes
-  and removes it only after dependency checks pass. Init never overwrites
-  knowledge or locally modified managed files. No automatic commits, task
-  creation or transcript collection.
+  Init preserves project knowledge and rejects conflicting local edits.
 `;
 export async function main(argv) {
   const { values, positionals } = parseArgs({ args: argv, allowPositionals: true, strict: true,
-    options: Object.fromEntries([...PLATFORMS, 'dry-run', 'yes', 'verbose', 'json', 'keep-trellis', 'help', 'version'].map(key => [key, { type: 'boolean' }]).concat([['cwd', { type: 'string' }]])) });
+    options: Object.fromEntries([...PLATFORMS, 'dry-run', 'verbose', 'json', 'help', 'version'].map(key => [key, { type: 'boolean' }]).concat([['cwd', { type: 'string' }]])) });
   if (values.version) { console.log(JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version); return; }
   if (values.help || !positionals.length) { console.log(HELP); return; }
   const [command, ...args] = positionals;
-  if (values['keep-trellis'] && command !== 'migrate') throw new Error('--keep-trellis only applies to migrate');
   let root = path.resolve(values.cwd ?? process.cwd());
   if (!fs.existsSync(root) || !fs.statSync(root).isDirectory()) throw new Error(`Project directory does not exist: ${root}`);
-  if (!['init', 'migrate'].includes(command)) {
+  if (!['init', 'doctor', 'route', 'status'].includes(command)) throw new Error(`Unknown command: ${command}. Use --help.`);
+  if (command !== 'init') {
     let candidate = root;
     while (!fs.existsSync(path.join(candidate, '.neo-trellis')) && path.dirname(candidate) !== candidate) candidate = path.dirname(candidate);
     if (fs.existsSync(path.join(candidate, '.neo-trellis'))) root = candidate;
     else throw new Error('No neo-trellis project found in this directory or its ancestors');
   }
   const selected = PLATFORMS.filter(p => values[p]);
-  if (['init', 'migrate'].includes(command)) {
+  if (command === 'init') {
     if (args.length) throw new Error('Unexpected positional arguments');
-    if (command === 'init' && !read(root, '.neo-trellis/manifest.json') && hasLegacyIntegration(root)) throw new Error('Existing Trellis or mini-trellis detected; use migrate --dry-run for Trellis (mini-trellis migration is not supported)');
-    const base = command === 'migrate' ? planMigration(root, { keepTrellis: values['keep-trellis'] }) : undefined;
-    const plan = planInstall(root, selected, base);
+    const plan = planInstall(root, selected);
     const changed = [...plan.writes].filter(([name, text]) => !contentMatches(root, name, text));
-    const report = command === 'migrate' ? JSON.parse(plan.writes.get('.neo-trellis/migration/trellis-report.json')) : null;
-    const currentReferences = report?.remainingReferences.filter(r => r.category === 'current-knowledge') ?? [];
-    const prds = JSON.parse(plan.writes.get('.neo-trellis/prds/trellis-imports.json') ?? '{"records":[]}').records;
-    const preview = Boolean(values['dry-run'] || (command === 'migrate' && !values.yes));
+    const preview = Boolean(values['dry-run']);
     const output = {
-      preview, sourceExists: fs.existsSync(path.join(root, '.trellis')), platforms: JSON.parse(plan.writes.get('.neo-trellis/manifest.json')).platforms,
-      command, root, summary: { filesToWrite: changed.length, bytesToWrite: changed.reduce((n, [, data]) => n + Buffer.byteLength(data), 0),
-        activePrds: prds.filter(r => r.destination.includes('/active/')).length,
-        archivedPrds: prds.filter(r => r.destination.includes('/archive/')).length,
-        currentKnowledgeReferences: currentReferences.length,
-        historicalReferences: (report?.remainingReferences.length ?? 0) - currentReferences.length },
-      write: changed.map(([name]) => name),
-      remove: plan.removals, currentReferences,
-      retirement: plan.retirement ? { entries: plan.retirement.snapshot.length, blockers: retirementBlockers(root, plan) } : null,
-      notes: values.verbose ? plan.notes : plan.notes.filter(n => !n.startsWith('PRD import ') && !n.startsWith('PRD already imported;')),
-      details: command === 'migrate'
-        ? 'Use --verbose for full file and note lists. Applying writes migration/trellis-report.json; preview writes nothing.'
-        : 'Use --verbose for full file and note lists. Preview writes nothing.'
+      command, root, preview, platforms: plan.platforms,
+      summary: { filesToWrite: changed.length, bytesToWrite: changed.reduce((n, [, text]) => n + Buffer.byteLength(text), 0) },
+      write: changed.map(([name]) => name), remove: plan.removals, notes: plan.notes,
     };
     if (!values.json) showPlan(output, values.verbose);
     if (preview) {
       if (values.json) console.log(JSON.stringify(output, null, 2));
-      else finish(command === 'migrate' ? 'Preview only - nothing changed. Re-run with --yes to apply.' : 'Preview only - nothing changed.', 'warn');
+      else finish('Preview only - nothing changed.', 'warn');
       return;
     }
     if (!values.json) section('Progress');
     const result = applyPlan(root, plan, { onProgress: values.json ? undefined : step });
-    const finalReport = command === 'migrate' ? JSON.parse(read(root, '.neo-trellis/migration/trellis-report.json') ?? '{}') : {};
-    const next = command === 'migrate'
-      ? finalReport.next ?? 'Review imported scopes with neo-trellis-migrate, then run neo-trellis doctor.'
-      : 'Map relevant modules; restart your host and run neo-trellis doctor.';
+    const next = 'Map relevant modules; restart your host and run neo-trellis doctor.';
     if (values.json) console.log(JSON.stringify({ ...output, result, next }, null, 2));
     else {
       section('Result');
       row('Changed', result.changed ? `${result.changed} paths` : 'nothing; already up to date');
       if (result.backup) row('Backup', result.backup);
-      if (result.archive) row('Archive', result.archive);
-      if (command === 'migrate') row('Old source', result.retired ? '.trellis removed; verified ZIP retained' : output.sourceExists ? '.trellis retained' : 'no .trellis directory was present', result.retired || !output.sourceExists ? 'ok' : 'warn');
-      list('Retirement blocked', result.blockers, values.verbose, 'warn');
       row('Next', next);
-      finish(result.blockers?.length ? 'Files migrated; source retirement needs attention.' : result.changed ? 'Done.' : 'Already up to date.', Boolean(result.blockers?.length));
+      finish(result.changed ? 'Done.' : 'Already up to date.');
     }
     return;
   }
@@ -155,5 +126,4 @@ export async function main(argv) {
       else note(result.note); }
     return;
   }
-  throw new Error(`Unknown command: ${command}. Use --help.`);
 }

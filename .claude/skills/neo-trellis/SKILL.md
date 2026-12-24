@@ -1,88 +1,48 @@
 ---
 name: neo-trellis
-description: Navigate and maintain scoped knowledge in projects using .neo-trellis. Use when starting or resuming project work, entering a new code area, building the initial map, receiving an evidence-backed correction, or finishing changes that may affect recorded knowledge. Locate plans when relevant to the current work.
+description: Navigate scoped knowledge, build a map, record corrections and update knowledge after development.
 ---
 
-# Neo-Trellis
+# Maintain scoped knowledge
 
-# Neo-Trellis Knowledge Maintenance
+For outside assessments, open redesigns, disputed assumptions, repeated
+dissatisfaction or checks that miss the goal, use neo-trellis-review at
+`.neo-trellis/skills/review.md` before project history. Review alone is read-only.
 
-Follow this process whenever you work in this project. Do not expose it as
-commands the user must invoke; it happens inside normal development.
+For development, including fixes and work after review, read `.neo-trellis/map.md`
+and the relevant modules before broad exploration. Include all matching
+`.neo-trellis/routes.json` scopes and contracts. Verify in code before editing.
 
-## 1. Load by scope, not by habit
+## Scope
 
-- On entering a code area you have not seen in this session, resolve which
-  knowledge files apply: use the map's module table or
-  `.neo-trellis/routes.json` prefix matching.
-- Read only the module files for the scopes you will touch, plus linked
-  specs that apply. Do not bulk-load all knowledge.
-- Historical research is optional detail: open it when you need the *why*,
-  not as routine reading.
-- When asked about project plans, or when a PRD identifies its parent plan,
-  follow `.neo-trellis/skills/plan.md` for discovery, scoped reads and updates.
-  On compact/resume reload just the identified plan and current slice.
+Read only the affected modules and linked specs. Routes use the union of
+matching path prefixes, including parents. Keep map.md aligned with routes.json,
+the machine authority. Read files directly if CLI helpers are unavailable.
+Build an empty map progressively from a bounded pass over entry points.
+Mark gaps. Keep history and verdicts out of navigation.
 
-## Initializing the map
+## What survives this change?
 
-When `map.md` is still a template or mostly empty, build it gradually:
-explore top-level directories and entry points (manifests, main files,
-index/exports) within a bounded pass — do not attempt a whole-repo read.
-Record what you confirmed, mark gaps explicitly, and add rows to the module
-table plus matching entries in `routes.json` as each module is identified.
-Both must stay consistent: routes.json is the machine authority for
-code-scope mapping; map.md is the navigation view over the same knowledge.
-Optional helper CLIs (status/route commands) may exist but might not be
-installed — never depend on them; read the files directly.
+Use plain language. Keep these distinctions where they matter.
 
-## 2. Facts vs contracts
+- Goal — the user's desired outcome.
+- Contract — what must hold, with source and scope. A required method binds
+  within that scope. Surface conflicts, never rewrite promises to fit code.
+- Decision — a chosen means. For consequential choices link evidence,
+  uncertainty and reasons to reconsider.
+- Fact — observed behavior or implementation. Update when it changes.
+- Hypothesis — a prediction awaiting a test.
 
-- FACTS describe what the implementation currently is: entry points,
-  data flow, dependencies. When code legitimately changes, update the facts.
-- CONTRACTS state what the implementation must keep satisfying: compatibility
-  promises, prohibited patterns, external agreements. If code drifts from a
-  contract, treat it as a conflict — fix the code or escalate; never silently
-  rewrite the contract to match the code.
-- Keep each item's status visible: confirmed rule, observed fact, or
-  unverified inference. Inferences never become contracts without evidence.
+A spec label, passing test or repeated citation cannot establish lasting
+authority. Trace disputed rules to their source. Preserve existing behavior
+while obligations are unclear.
 
-## 3. Recording corrections (the "mistake book")
+Record useful corrections, reproducible traps and failed approaches with
+conditions and evidence. Do not widen a user correction or turn guesses into
+rules. Update the owning module, reserve spec/ for shared obligations and
+research/ for optional evidence. Mark replaced guidance `superseded` with
+date, original scope and successor. Check affected notes after changes,
+re-read edits and avoid routine journals.
 
-Persist a lesson when:
-- the user explicitly corrected your understanding or stated a requirement;
-- a test or reproducible result exposed a non-obvious edge case;
-- an approach was proven unsuitable for this project, with conditions.
-
-Write it where it applies — the owning module's file or a spec — phrased as
-"common misjudgment / correct behavior / evidence", not as a dated diary
-entry. Check for an existing rule first and update it instead of duplicating.
-Never persist typos, one-off tool failures, or your own unconfirmed guesses.
-Record a correction at the scope the evidence actually covers — do not widen
-a user correction into a broader rule than what was stated.
-
-## Superseding old knowledge
-
-When a new rule or fact replaces an old one, do not silently delete the old
-record: mark it `superseded`, link it to the new rule, and keep its source
-date and applicability range. Old dated research may stay untouched; what
-must be marked is anything presented as *current* that is no longer true.
-
-## 4. Updating after a change
-
-- Near the end of a logical change, diff what you touched against the
-  knowledge for that scope: update facts that shifted, keep contracts,
-  flag any contract conflict you introduced.
-- Verify every write: re-read the file you modified and confirm the content
-  actually landed. A journal/log line is not proof of a knowledge update.
-- Do not write a journal entry for every change. Only add a dated note when
-  there is something worth handing off: blockers, partial progress, or
-  evidence for a deferred verification.
-
-## 5. Session boundaries
-
-- startup: read map.md and the routes table; load scope knowledge lazily.
-- compact/context loss: re-read map.md and the knowledge for scopes you were
-  actively editing; the map is your recovery anchor.
-- clear: load only the project knowledge entry points. Do NOT auto-resume a
-  previous task; a clear may mean a fresh start. If a handoff note exists,
-  mention it is available and let the user decide.
+After compaction recover the current phase and only relevant scope. On clear
+do not auto-resume. Load plans or PRDs only for the identified work.

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { platformFiles, PLATFORMS } from '../src/platforms.mjs';
 
 import {
   scaffoldKnowledge,
@@ -55,20 +56,48 @@ test('scaffold templates contain no invented project facts', () => {
 test('ROUTER stays generic and does not hardcode project specifics', () => {
   assert.match(ROUTER, /\.neo-trellis\/map\.md/);
   assert.match(ROUTER, /routes\.json/);
-  assert.match(ROUTER, /knowledge-maintenance skill/);
+  assert.ok(ROUTER.includes('.neo-trellis/skills/knowledge.md'));
   assert.doesNotMatch(ROUTER, /This project is|tech stack/i);
 });
 
-test('KNOWLEDGE_SKILL encodes the required invariants', () => {
-  assert.match(KNOWLEDGE_SKILL, /FACTS/);
-  assert.match(KNOWLEDGE_SKILL, /CONTRACTS/);
-  assert.match(KNOWLEDGE_SKILL, /Do NOT auto-resume/);
-  assert.match(KNOWLEDGE_SKILL, /re-read the file/i);
-  assert.match(KNOWLEDGE_SKILL, /not write a journal entry for every change/i);
-  assert.match(KNOWLEDGE_SKILL, /superseded/);
-  assert.match(KNOWLEDGE_SKILL, /do not widen/i);
-  assert.match(KNOWLEDGE_SKILL, /bounded pass/);
-  assert.match(KNOWLEDGE_SKILL, /never depend on them/i);
+test('review precedes scoped development and all router targets are installed', () => {
+  for (const entry of [ROUTER, KNOWLEDGE_SKILL]) {
+    const review = entry.indexOf('.neo-trellis/skills/review.md');
+    assert.ok(review >= 0 && review < entry.indexOf('.neo-trellis/map.md'));
+    assert.match(entry, /read-only/i);
+    assert.match(entry, /all matching[\s\S]+before editing/i);
+    assert.doesNotMatch(entry, /startup: read map\.md/i);
+  }
+  const skills = [...ROUTER.matchAll(/\.neo-trellis\/skills\/[\w-]+\.md/g)].map(m => m[0]);
+  for (const host of PLATFORMS) {
+    const installed = platformFiles(host);
+    assert.deepEqual(skills.slice().sort(), Object.keys(installed).filter(k => k.startsWith('.neo-trellis/skills/')).sort());
+  }
+});
+
+test('knowledge preserves scoped, evidenced corrections and session boundaries', () => {
+  const skill = KNOWLEDGE_SKILL.replace(/\s+/g, ' ');
+  assert.match(skill, /do not auto-resume/i);
+  assert.match(skill, /re-read edits/i);
+  assert.match(skill, /avoid routine journals/i);
+  assert.match(skill, /superseded.*scope and successor/);
+  assert.match(skill, /do not widen/i);
+  assert.match(skill, /bounded pass/);
+  assert.match(skill, /read files directly/i);
+});
+
+test('knowledge distinguishes obligations and evidence without loading a project example', () => {
+  const files = scaffoldKnowledge();
+  const skill = files['.neo-trellis/skills/knowledge.md'];
+  for (const role of ['Goal', 'Contract', 'Decision', 'Fact', 'Hypothesis']) {
+    assert.ok(skill.includes(role), role);
+  }
+  assert.match(skill, /preserve existing behavior/i);
+  assert.match(skill, /repeated citation[\s\S]+authority/i);
+  assert.match(skill, /source and scope/);
+  assert.match(files['.neo-trellis/spec/index.md'], /unless the method itself is required/);
+  assert.match(files['.neo-trellis/research/index.md'], /counterevidence[\s\S]+when to revisit/);
+  assert.doesNotMatch(files[MAP_PATH] + skill, /Global constraints|loot|card above/i);
 });
 
 test('inspect passes on a fresh scaffold', () => {

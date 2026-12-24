@@ -1,9 +1,3 @@
 # Research
 
-Dated evidence: investigations, experiments, and the rationale behind
-decisions. Optional reading — consult it when you need to understand *why*
-a rule or design exists, or when checking whether an old conclusion still
-holds against the current code.
-
-A research note proves something was true at a point in time; before relying
-on it as current fact, verify against the code or the linked contract.
+按需记录带日期的实验和决策依据，包括目标、范围、备选、证据、反证、未决假设及复核条件。保留原始样本或链接。重新采用结论前先核对适用性。

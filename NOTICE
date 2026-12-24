@@ -9,5 +9,5 @@ License. neo-trellis is distributed under AGPL-3.0-only; see LICENSE.
 
 Changes include a new dependency-free Node CLI, external project map and
 scope routes, knowledge maintenance instructions, transactional installation
-backups, and migration that preserves legacy knowledge in place. The original
+backups, and outcome-based review of project decisions. The original
 task workflow and transcript retrieval subsystems are not included.

@@ -54,20 +54,8 @@ export function showPlan(output, verbose) {
   row('Platforms', output.platforms.join(', '));
   row('Write', `${output.summary.filesToWrite} files ${g.dot} ${(output.summary.bytesToWrite / 1024).toFixed(1)} KiB`);
   row('Remove', `${output.remove.length} old integration paths`);
-  if (output.command === 'migrate') {
-    section('Migration');
-    row('PRDs', `${output.summary.activePrds} active ${g.dot} ${output.summary.archivedPrds} archived`);
-    row('Old refs', `${output.summary.currentKnowledgeReferences} current ${g.dot} ${output.summary.historicalReferences} historical`,
-      output.summary.currentKnowledgeReferences ? 'warn' : undefined);
-    const blocked = output.retirement?.blockers.length;
-    row('Source', output.retirement
-      ? (blocked ? 'archive, then retain (blocked)' : 'archive, verify, then remove .trellis')
-      : output.sourceExists ? 'retain .trellis' : 'no .trellis directory', blocked ? 'warn' : undefined);
-    if (output.retirement) row('Archive', `${output.retirement.entries} entries -> .neo-trellis-backups/<run>/trellis.zip`);
-  }
   if (verbose) list('Files to write', output.write, true);
   list('Old integrations to remove', output.remove, verbose);
-  list('Retirement blockers - source will be retained', output.retirement?.blockers, verbose, 'warn');
   list('Notes', output.notes, verbose);
 }
 export function note(text) { out(); out(`  ${paint('dim', clean(text))}`); out(); }

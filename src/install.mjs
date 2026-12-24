@@ -14,17 +14,17 @@ export function mergeRouter(existing = '') {
   }
   return existing + (existing && !existing.endsWith('\n') ? '\n' : '') + (existing ? '\n' : '') + block + '\n';
 }
-export function planInstall(root, selected, base = { writes: new Map(), removals: [], notes: [] }) {
-  const writes = new Map(base.writes);
-  const current = name => writes.has(name) ? writes.get(name) : base.removals.includes(name) ? undefined : read(root, name);
+export function planInstall(root, selected) {
+  const writes = new Map();
+  const current = name => writes.get(name) ?? read(root, name);
   const oldText = read(root, '.neo-trellis/manifest.json');
   const previous = oldText ? JSON.parse(oldText) : { platforms: [], managed: {} };
   const platforms = [...new Set([...previous.platforms, ...selected])].sort();
   if (!platforms.length || platforms.some(p => !PLATFORMS.includes(p))) throw new Error(`Select supported platforms: ${PLATFORMS.map(p => `--${p}`).join(' ')}`);
   const managed = { ...previous.managed };
   const desired = new Set();
-  const removals = [...base.removals];
-  const notes = [...base.notes];
+  const removals = [];
+  const notes = [];
   for (const [name, text] of Object.entries(scaffoldKnowledge())) if (!['AGENTS.md', '.neo-trellis/skills/knowledge.md'].includes(name) && current(name) === undefined) writes.set(name, text);
   for (const platform of platforms) {
     for (const [name, text] of Object.entries(platformFiles(platform))) {
@@ -67,7 +67,12 @@ export function planInstall(root, selected, base = { writes: new Map(), removals
       }
     }
   }
-  for (const name of ['.pi/extensions/neo-trellis.ts', '.neo-trellis/runtime/session.mjs']) {
+  const retired = [
+    '.pi/extensions/neo-trellis.ts', '.neo-trellis/runtime/session.mjs',
+    '.neo-trellis/skills/migrate.md',
+    ...['.agents', '.claude', '.pi'].map(dir => dir + '/skills/neo-trellis-migrate/SKILL.md'),
+  ];
+  for (const name of retired) {
     const oldHash = previous.managed[name];
     if (!oldHash || desired.has(name)) continue;
     const existing = current(name);
@@ -87,5 +92,5 @@ export function planInstall(root, selected, base = { writes: new Map(), removals
   const ignore = current('.gitignore') ?? '';
   const additions = ['.neo-trellis-backups/', '.neo-trellis/runtime-state/'].filter(line => !ignore.split(/\r?\n/).includes(line));
   if (additions.length) writes.set('.gitignore', ignore + (ignore && !ignore.endsWith('\n') ? '\n' : '') + additions.join('\n') + '\n');
-  return { writes, removals: removals.filter(name => !writes.has(name)), notes, retirement: base.retirement };
+  return { platforms, writes, removals, notes };
 }

@@ -1,13 +1,8 @@
 # neo-trellis 项目地图
 
-无第三方运行依赖的 Node.js CLI，为 Codex、Claude Code、Pi 和 Antigravity 安装通用知识路由、外置项目地图、范围知识与内部维护 skill，并从原版 Trellis 迁移。
+无第三方运行依赖的 Node.js CLI，为 Codex、Claude Code、Pi 和 Antigravity 安装通用知识路由、外置项目地图、范围知识和按需技能。
 
-## 全局约束
-
-- Node.js >= 20，ESM；使用 `npm test` 验证。
-- AGENTS.md 只保留跨项目通用路由，项目事实放在本目录。
-- 事实跟随实现，契约约束实现。旧任务设计不自动成为现行规则。
-- 安装与迁移先构建计划，再备份并应用；预览不写盘。
+Node.js >= 20，ESM。使用 `npm test` 验证。共享约束见[产品范围](spec/index.md)与[安装与知识契约](spec/safety.md)。
 
 ## 模块导航
 
@@ -15,7 +10,6 @@
 |---|---|---|---|
 | CLI 与安装 | 参数、终端展示、配置合并、指纹保护、备份回滚 | bin/、src/cli.mjs、src/terminal.mjs、src/install.mjs、src/storage.mjs | [安装](modules/install.md) |
 | 项目知识 | 通用路由、维护规则、地图骨架、路径匹配与校验 | src/knowledge.mjs | [知识](modules/knowledge.md) |
-| 宿主集成 | Codex compact hook、四平台知识、项目规划与 PRD skill | src/platforms.mjs、src/plan.mjs、src/prd.mjs | [平台](modules/platforms.md) |
-| 迁移 | Trellis 识别、旧配置停用、完整归档与依赖检查、知识与 PRD 导入、范围映射、语义整理 skill | src/migrate.mjs、src/migrate-prds.mjs、src/migrate-knowledge.mjs、src/migration-skill.mjs、src/archive.mjs、src/retirement.mjs | [迁移](modules/migration.md) |
+| 宿主集成 | Codex compact hook、四平台知识、方向复核、规划与 PRD skill | src/platforms.mjs、src/review.mjs、src/plan.mjs、src/prd.mjs | [平台](modules/platforms.md) |
 
-路径匹配以 [routes.json](routes.json) 为准；共享约束见 [安全契约](spec/safety.md)。测试在 test/，按模块命名。
+路径匹配以 [routes.json](routes.json) 为准。测试在 test/，方向评审样例位于 test/fixtures/review/。

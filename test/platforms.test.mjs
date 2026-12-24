@@ -11,6 +11,7 @@ import {
   PLATFORMS,
 } from "../src/platforms.mjs";
 import { KNOWLEDGE_SKILL } from "../src/knowledge.mjs";
+import { REVIEW_SKILL } from "../src/review.mjs";
 
 // ---------------------------------------------------------------------------
 // platformFiles
@@ -26,6 +27,47 @@ test("platformFiles returns expected skill paths per platform", () => {
   assert.ok(
     platformFiles("antigravity")[".agents/skills/neo-trellis/SKILL.md"],
   );
+});
+
+test("every host and internal entry use the same read-only, two-stage review", () => {
+  const directories = { codex: ".agents", antigravity: ".agents", claude: ".claude", pi: ".pi" };
+  for (const platform of PLATFORMS) {
+    const files = platformFiles(platform);
+    const entry = files[directories[platform] + "/skills/neo-trellis-review/SKILL.md"];
+    assert.equal(files[".neo-trellis/skills/review.md"], REVIEW_SKILL);
+    assert.match(entry, /^---\nname: neo-trellis-review\ndescription: .+\n---\n\n/);
+    assert.equal(entry.split("\n---\n\n")[1], REVIEW_SKILL);
+  }
+  const review = REVIEW_SKILL.replace(/\s+/g, " ");
+  assert.match(review, /review alone is read-only/i);
+  assert.match(review, /preliminary finding.*before opening history.*read the map/i);
+  assert.match(review, /explicit authorization and host support/);
+  assert.match(review, /disclose prior exposure/i);
+  assert.match(review, /never weaken tests or silently change a contract/i);
+  assert.match(review, /rule it out/);
+});
+
+test("plans and PRDs retain confirmation, trial and independent acceptance boundaries", () => {
+  const files = platformFiles("codex");
+  const [plan, prd] = ["plan", "prd"].map(name =>
+    files[".neo-trellis/skills/" + name + ".md"].replace(/\s+/g, " "));
+  for (const skill of [plan, prd]) {
+    assert.match(skill, /review\.md before.*map/);
+    assert.match(skill, /representative trial.*expand, adjust or stop/);
+    assert.match(skill, /affected dependencies/);
+    assert.match(skill, /continue (independent|unaffected) authorized/i);
+  }
+  assert.match(plan, /dependent work pending/);
+  assert.match(plan, /full plan may confirm conditional work/);
+  assert.match(plan, /complete plan and every PRD/i);
+  assert.match(plan, /entire confirmed set on disk before starting/);
+  assert.match(plan, /complete only when.*product scenarios pass/i);
+  assert.match(prd, /user-required methods.*replaceable proposals/);
+  assert.match(prd, /complete PRD.*explicit confirmation.*group approval/);
+  assert.match(prd, /do not infer confirmation/i);
+  assert.match(prd, /separate tests, observed experience and required user acceptance/i);
+  assert.match(prd, /pending criteria active/);
+  assert.match(prd, /reject symlinks and collisions/);
 });
 
 test("only Codex installs a hook runtime", () => {
@@ -153,6 +195,9 @@ test("compact adds a reload hint; never restores a task", () => {
     }),
   );
   const ctx = res.hookSpecificOutput.additionalContext;
+  assert.match(ctx, /review\.md[\s\S]+before history/);
+  assert.match(ctx, /Recover the phase and any preliminary finding/);
+  assert.match(ctx, /Only for development,\s+reload/);
   assert.match(ctx, /reload the relevant module entry/);
   assert.doesNotMatch(ctx, /task|resume previous/i);
   rmSync(dir, { recursive: true, force: true });

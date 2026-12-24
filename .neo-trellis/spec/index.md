@@ -1,9 +1,7 @@
 # Specs
 
+2026-12-24 用户明确产品范围，聚焦模型和宿主因自身局限而长期难以补足的能力。本次在轻量化时保留按需方向复核、用户确认和验收边界。
+
 - [安装与知识契约](safety.md)
 
-Cross-module contracts and stable rules. These are normative: code must
-satisfy them. A code change that conflicts with a spec is a conflict to
-resolve, not a reason to edit the spec.
-
-Add one file per contract area (e.g. `compatibility.md`, `monetary-values.md`).
+跨模块约定要注明来源、适用范围和验证方式。已有承诺继续有效，发现冲突需要明确解决。可替换的实现决策放在所属模块，试验与反证可链接到研究记录。

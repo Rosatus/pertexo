@@ -1,103 +1,67 @@
-# Plan a project across feature PRDs
+# Multi-feature plans
 
-Use for splitting a project goal into deliverable features, or for a request to
-list, read, revise or continue a project plan. A single clear feature can go
-straight to neo-trellis-prd. Respond in the user's language.
+Use for splitting a goal or listing, reading, revising and continuing plans.
+For a direction assessment, use .neo-trellis/skills/review.md before history.
+Ordinary planning needs no review. Respond in the user's language.
 
-## Choose depth and execution scope independently
+## Scope and confirmation
 
-- Progressive (default): outline the whole goal and develop complete PRDs for
-  the selected near-term slices as needed.
-- Full: clarify every in-scope slice before development. Offer this for a
-  one-shot product request. Resolve shared decisions first, then local gaps.
-- Derive execution scope from the user's words: planning only, named slice IDs,
-  or the whole confirmed revision through product acceptance. For example,
-  “plan it all” authorizes planning; “build the first two” bounds execution.
-  Reuse clear instructions. Ask only if the choice would change the work.
+Start from observable end-to-end outcomes. Check the map, applicable
+contracts and real entry points. Split into independently demonstrable
+slices. Show delivery order, acceptance examples and direct dependencies.
+Check unique IDs, existing targets and no cycles. Define shared contracts once.
+In a new project start with a thin working user path. A single feature can
+go straight to the PRD workflow.
 
-## Shape and confirm the plan
+- Progressive (default) — confirm the outline and expanded near-term PRDs.
+- Full — resolve shared questions first. Show the complete plan and every
+  PRD, in batches if needed. Stage long reviews in drafts. One confirmation
+  may cover the explicitly identified plan and PRD revisions.
+- Execution is separate. Record the user's scope (planning only, named slices
+  or whole revision through product acceptance). Reuse clear authorization.
 
-Start with the product outcome and observable end-to-end acceptance scenarios.
-Check the map, relevant modules and actual entry points. Slice vertically so
-each item can be demonstrated independently once its prerequisites exist. In a
-new project, the first slice can establish module boundaries by running a thin
-real user path. In an existing project, build on the contracts already there.
-Investigate unknowns that could invalidate downstream boundaries before
-confirming dependent PRDs. Keep unresolved slices visibly provisional.
+Follow .neo-trellis/skills/prd.md for each expanded slice. Investigate
+assumptions that could invalidate later work. Only for such risks, agree on a
+representative trial and criteria to expand, adjust or stop. A full plan
+may confirm conditional work up front. Missing or adverse evidence leaves
+dependent work pending. Recheck affected dependencies and product checks.
+Seek targeted confirmation and matching authorization for material changes
+to outcomes, dependencies, shared contracts or acceptance.
 
-Show the proposed plan in delivery order. Give every slice a stable ID, its
-outcome, an acceptance example and direct dependencies by ID. Check unique IDs,
-existing dependency targets and absence of cycles (including self-dependencies).
-Explain what unlocks the next slice. Record shared interfaces in one place.
+## Record
 
-Use the PRD workflow at `.neo-trellis/skills/prd.md` for each expanded slice.
-In full mode show the complete plan and every PRD body, optionally in review
-batches. For a long review, stage the PRD bodies in the usual draft directories
-so the exact reviewed text survives a context reset. Identify the plan revision
-and PRD IDs/revisions covered by the decision. One
-confirmation can cover the set and one instruction can authorize its delivery.
-In progressive mode confirm the outline and only the PRDs already expanded.
-Preserve delegated choices. Revising a confirmed outcome, critical dependency,
-shared contract or acceptance criterion requires targeted review of affected
-items. Recheck the dependency order and reopen any product check invalidated
-by the revision. Added or materially changed work needs matching authorization.
+Save the confirmed plan at `.neo-trellis/plans/<id>/plan.md` using a unique
+ID. Keep the path stable and preserve unrelated files.
 
-## Keep a recoverable record
+- Title, stable ID, revision, depth, status, goal and shared obligations.
+- Confirmation, date, authorized scope and source, including later changes.
+- One row per slice with ID, outcome, acceptance example, dependencies,
+  linked PRD ID or pending, revision and status.
+- Product scenarios, observed evidence, trial results, blockers and next slice.
 
-Save the confirmed plan at `.neo-trellis/plans/<plan-id>/plan.md`, using a
-unique readable directory ID. Use this compact Markdown layout:
+Reserve PRD IDs before writing active files. Include parent and slice IDs in
+each PRD. After interruption recover only missing, confirmed text from the
+reviewed revisions. If unavailable, review the missing text. In full mode
+verify the entire confirmed set on disk before starting. Re-read writes.
 
-- Header: title, stable plan ID, revision, depth and overall status.
-- Goal and product acceptance: real entry points, expected outcomes, evidence
-  when run. Include only shared contracts the slices depend on.
-- Decisions: confirmed revision(s), user's confirmation and date, execution
-  scope and its source. Keep later changes to scope and authorization visible.
-- Delivery order: one row per slice (ID, outcome, acceptance example, direct
-  dependencies, stable PRD ID or pending, last known status).
-- Checkpoint: active blocker or next eligible slice, integration check results.
+## Resume and deliver
 
-Reserve the linked PRD IDs in the plan before writing confirmed PRDs to the
-usual active directories. Check for ID collisions across active, archive and
-drafts. Use project-local directory names and preserve unrelated user files.
-Each PRD names its parent plan ID and slice ID.
-Use stable IDs for lookup across archive moves. On interrupted batch creation,
-preserve existing documents, reconcile against the exact reviewed revisions,
-and fill only missing confirmed documents whose reviewed text is available.
-If reviewed text is unavailable, recover its draft or review the missing text
-before execution. In full mode verify the entire confirmed set is on disk
-before starting the first slice. Re-read the files you write.
+List by plan headers. Resolve a named plan by ID or title, clarifying ambiguity.
+Progress queries reconcile status without starting development. Resume only
+when directed. Load the plan summary, current PRD, direct dependencies and
+relevant contracts.
 
-## Read, resume and deliver
+Check linked IDs under prds/active and prds/archive against parent, slice,
+revision, status and acceptance evidence. Drafts, missing, ambiguous or
+unverified records cannot prove delivery. Cancelled or superseded items need
+a confirmed successor or scope change. Re-read before updating rows by ID,
+preserve concurrent edits and repair stale rows from verified records.
 
-For a list, read plan headers under `.neo-trellis/plans/*/plan.md`. For a named
-plan or item, resolve its ID or title and ask only if ambiguous. For a progress
-request, reconcile the selected plan's rows with the linked PRD statuses. A
-new session resumes development only when directed to the plan. A request for
-status is read-only with respect to development.
+Expand outline items through the PRD workflow. Implement only confirmed,
+authorized slices with verified prerequisites. Verify, archive and
+refresh its row. Report failed writeback separately. Record blockers and
+continue independent authorized work.
 
-For execution, load the plan summary, current PRD, direct dependency outcomes
-and relevant module contracts. Resolve linked IDs under `prds/active/<id>/`
-and `prds/archive/<id>/` inside .neo-trellis. Check the backlink, revision,
-status and acceptance evidence. A stale row can be repaired from this record.
-A missing or ambiguous record, a draft, or an archive with unverified evidence
-cannot establish delivery. Report the discrepancy and keep dependents pending.
-Upsert the existing slice row by ID after a PRD transition. Preserve unrelated
-rows and concurrent edits by re-reading before a write. Cancelled or superseded
-items stay distinguishable; confirm revised dependencies or a successor before
-treating the affected plan scope as satisfied.
-
-Continue the current eligible slice or take the first authorized unfinished
-slice whose prerequisites are delivered. Expand a progressive outline item via
-the PRD workflow before implementing it. Verify and archive each PRD, then
-refresh its row. If a record update fails, distinguish verified delivery from
-the pending writeback. Continue within the agreed execution scope without requesting
-the same approval again. If a slice is blocked, record why and continue other
-eligible authorized slices. Stop at the authorized boundary or when progress
-requires a user decision or an external change.
-
-For whole-product delivery, run the agreed scenarios through the real entry
-points on the integrated result. Record observed outcomes, including failures.
-Even when all PRDs passed individually, keep the plan open on a failed or
-pending product check. Repair in-scope integration defects and rerun affected
-checks. Mark the plan completed only after all agreed outcomes are delivered
-and the product scenarios pass. Keep the plan at its stable lookup path.
+For whole-product delivery run the agreed scenarios through actual entry
+points. Record failures, fix in-scope defects and rerun affected checks.
+Complete only when all agreed outcomes and product scenarios pass.

@@ -12,146 +12,67 @@ export const KNOWLEDGE_DIR = '.neo-trellis';
 export const MAP_PATH = `${KNOWLEDGE_DIR}/map.md`;
 export const ROUTES_PATH = `${KNOWLEDGE_DIR}/routes.json`;
 
-// Universal routing text. It is deliberately free of project-specific facts;
-// per-project content belongs to .neo-trellis/map.md and the files it links to.
+// Host and fallback entries share one rule for deciding what to read first.
+const READING_ORDER = `For outside assessments, open redesigns, disputed assumptions, repeated
+dissatisfaction or checks that miss the goal, use neo-trellis-review at
+\`.neo-trellis/skills/review.md\` before project history. Review alone is read-only.
+
+For development, including fixes and work after review, read \`.neo-trellis/map.md\`
+and the relevant modules before broad exploration. Include all matching
+\`.neo-trellis/routes.json\` scopes and contracts. Verify in code before editing.`;
+
 export const ROUTER = `# Neo-Trellis
 
-This project keeps durable knowledge in \`.neo-trellis/\`. Use it before
-exploring code broadly; it exists to prevent context rot and repeated mistakes.
+${READING_ORDER}
 
-## How to navigate
+- Maintain scoped knowledge with \`.neo-trellis/skills/knowledge.md\`.
+  Separate commitments from past choices.
+- For multi-feature plans use neo-trellis-plan at \`.neo-trellis/skills/plan.md\`.
+- To document product scope or work on a PRD, use neo-trellis-prd at
+  \`.neo-trellis/skills/prd.md\`. Clarify, confirm the full revision, implement
+  only as authorized and archive after verification. Reuse confirmed decisions.
+  Ordinary tasks without PRD intent or an existing PRD skip this workflow.
 
-1. Read \`.neo-trellis/map.md\` — the project map: modules, responsibilities,
-   code ranges, and links to module knowledge files.
-2. Load knowledge by scope: when working in a module, read its knowledge file
-   (linked from the map, or resolved via \`.neo-trellis/routes.json\` which maps
-   code path prefixes to knowledge files).
-3. The map only tells you where to look. Verify against the actual code before
-   changing behavior — the code is the current implementation truth.
-
-## Maintaining knowledge
-
-Follow the neo-trellis internal knowledge-maintenance skill
-(\`.neo-trellis/skills/knowledge.md\` if installed as a file, otherwise the
-skill shipped with the neo-trellis tooling) for how to update what you find:
-keep facts and contracts distinct, record evidence-backed corrections where
-they apply, and keep \`map.md\` and \`routes.json\` consistent — routes.json
-is the machine authority for code-scope mapping, the map is the human/agent
-navigation view over the same knowledge.
-
-## Project plans
-
-For a multi-feature project plan, follow neo-trellis-plan at
-\`.neo-trellis/skills/plan.md\`. Plans live in \`.neo-trellis/plans/<id>/plan.md\`.
-Use it to split a goal, list plans, read progress, or update and continue the
-identified plan within its execution scope. Load plans on demand.
-
-## Product requirements
-
-When receiving a PRD or a request to clarify and document product scope, follow
-\`.neo-trellis/skills/prd.md\` (the neo-trellis-prd skill): grill first,
-present the complete PRD for user confirmation, then persist and implement
-authorized work. Archive only after verifying its acceptance criteria.
-PRDs live in \`.neo-trellis/prds/\`; load only the one relevant to the current
-task. Also use this skill to revise, implement, verify or archive an identified
-PRD, reusing settled decisions and confirmation. Ordinary fixes, questions and
-implementation tasks without PRD intent or an existing PRD do not require it.
-
-## Knowledge layers
-
-For requested Trellis migration, post-import cleanup or retirement audits,
-follow the neo-trellis-migrate
-skill at \`.neo-trellis/skills/migrate.md\`. Normal development uses map.md
-directly; import reports are provenance, not an additional knowledge hierarchy.
-
-- \`.neo-trellis/modules/\` — per-module: purpose, key entry points, code paths,
-  local constraints, and counter-intuitive traps.
-- \`.neo-trellis/spec/\` — cross-module contracts and stable rules.
-- \`.neo-trellis/research/\` — evidence, experiments, and decision rationale.
+After context loss recover the goal and phase. Never auto-resume on clear.
 `;
 
-// Internal skill text: how the agent maintains project knowledge.
-export const KNOWLEDGE_SKILL = `# Neo-Trellis Knowledge Maintenance
+export const KNOWLEDGE_SKILL = `# Maintain scoped knowledge
 
-Follow this process whenever you work in this project. Do not expose it as
-commands the user must invoke; it happens inside normal development.
+${READING_ORDER}
 
-## 1. Load by scope, not by habit
+## Scope
 
-- On entering a code area you have not seen in this session, resolve which
-  knowledge files apply: use the map's module table or
-  \`.neo-trellis/routes.json\` prefix matching.
-- Read only the module files for the scopes you will touch, plus linked
-  specs that apply. Do not bulk-load all knowledge.
-- Historical research is optional detail: open it when you need the *why*,
-  not as routine reading.
-- When asked about project plans, or when a PRD identifies its parent plan,
-  follow \`.neo-trellis/skills/plan.md\` for discovery, scoped reads and updates.
-  On compact/resume reload just the identified plan and current slice.
+Read only the affected modules and linked specs. Routes use the union of
+matching path prefixes, including parents. Keep map.md aligned with routes.json,
+the machine authority. Read files directly if CLI helpers are unavailable.
+Build an empty map progressively from a bounded pass over entry points.
+Mark gaps. Keep history and verdicts out of navigation.
 
-## Initializing the map
+## What survives this change?
 
-When \`map.md\` is still a template or mostly empty, build it gradually:
-explore top-level directories and entry points (manifests, main files,
-index/exports) within a bounded pass — do not attempt a whole-repo read.
-Record what you confirmed, mark gaps explicitly, and add rows to the module
-table plus matching entries in \`routes.json\` as each module is identified.
-Both must stay consistent: routes.json is the machine authority for
-code-scope mapping; map.md is the navigation view over the same knowledge.
-Optional helper CLIs (status/route commands) may exist but might not be
-installed — never depend on them; read the files directly.
+Use plain language. Keep these distinctions where they matter.
 
-## 2. Facts vs contracts
+- Goal — the user's desired outcome.
+- Contract — what must hold, with source and scope. A required method binds
+  within that scope. Surface conflicts, never rewrite promises to fit code.
+- Decision — a chosen means. For consequential choices link evidence,
+  uncertainty and reasons to reconsider.
+- Fact — observed behavior or implementation. Update when it changes.
+- Hypothesis — a prediction awaiting a test.
 
-- FACTS describe what the implementation currently is: entry points,
-  data flow, dependencies. When code legitimately changes, update the facts.
-- CONTRACTS state what the implementation must keep satisfying: compatibility
-  promises, prohibited patterns, external agreements. If code drifts from a
-  contract, treat it as a conflict — fix the code or escalate; never silently
-  rewrite the contract to match the code.
-- Keep each item's status visible: confirmed rule, observed fact, or
-  unverified inference. Inferences never become contracts without evidence.
+A spec label, passing test or repeated citation cannot establish lasting
+authority. Trace disputed rules to their source. Preserve existing behavior
+while obligations are unclear.
 
-## 3. Recording corrections (the "mistake book")
+Record useful corrections, reproducible traps and failed approaches with
+conditions and evidence. Do not widen a user correction or turn guesses into
+rules. Update the owning module, reserve spec/ for shared obligations and
+research/ for optional evidence. Mark replaced guidance \`superseded\` with
+date, original scope and successor. Check affected notes after changes,
+re-read edits and avoid routine journals.
 
-Persist a lesson when:
-- the user explicitly corrected your understanding or stated a requirement;
-- a test or reproducible result exposed a non-obvious edge case;
-- an approach was proven unsuitable for this project, with conditions.
-
-Write it where it applies — the owning module's file or a spec — phrased as
-"common misjudgment / correct behavior / evidence", not as a dated diary
-entry. Check for an existing rule first and update it instead of duplicating.
-Never persist typos, one-off tool failures, or your own unconfirmed guesses.
-Record a correction at the scope the evidence actually covers — do not widen
-a user correction into a broader rule than what was stated.
-
-## Superseding old knowledge
-
-When a new rule or fact replaces an old one, do not silently delete the old
-record: mark it \`superseded\`, link it to the new rule, and keep its source
-date and applicability range. Old dated research may stay untouched; what
-must be marked is anything presented as *current* that is no longer true.
-
-## 4. Updating after a change
-
-- Near the end of a logical change, diff what you touched against the
-  knowledge for that scope: update facts that shifted, keep contracts,
-  flag any contract conflict you introduced.
-- Verify every write: re-read the file you modified and confirm the content
-  actually landed. A journal/log line is not proof of a knowledge update.
-- Do not write a journal entry for every change. Only add a dated note when
-  there is something worth handing off: blockers, partial progress, or
-  evidence for a deferred verification.
-
-## 5. Session boundaries
-
-- startup: read map.md and the routes table; load scope knowledge lazily.
-- compact/context loss: re-read map.md and the knowledge for scopes you were
-  actively editing; the map is your recovery anchor.
-- clear: load only the project knowledge entry points. Do NOT auto-resume a
-  previous task; a clear may mean a fresh start. If a handoff note exists,
-  mention it is available and let the user decide.
+After compaction recover the current phase and only relevant scope. On clear
+do not auto-resume. Load plans or PRDs only for the identified work.
 `;
 
 const MAP_TEMPLATE = `# Project Map
@@ -161,14 +82,16 @@ const MAP_TEMPLATE = `# Project Map
 > unknowns explicitly, and extend as the codebase is explored.
 > Keep the Code paths column aligned with \`routes.json\` — it is the
 > machine authority for scope-to-knowledge mapping.
+> Keep this page for navigation. Link out to constraints, decisions and
+> history instead of putting solutions, verdicts or release logs here.
 
 ## Overview
 
 <!-- One or two sentences: what this project is. -->
 
-## Global constraints
+## Shared references
 
-<!-- A short list of rules that apply everywhere. Keep it short. -->
+<!-- Link only what applies across modules, with neutral labels. -->
 
 ## Module map
 
@@ -188,29 +111,29 @@ One file per module: \`modules/<name>.md\`. Each file should cover:
 
 - Purpose and boundaries (what it does and deliberately does not do)
 - Key entry points and important code paths
-- Dependencies on other modules / external contracts it must satisfy
+- Observed facts and dependencies, with links to applicable contracts
+- Where useful, identify the goal, current decision and open hypothesis
+  separately. Link evidence and conditions for revisiting the choice.
 - Constraints and counter-intuitive traps ("common misjudgment -> correct
   behavior -> evidence")
 `;
 
 const SPEC_INDEX = `# Specs
 
-Cross-module contracts and stable rules. These are normative: code must
-satisfy them. A code change that conflicts with a spec is a conflict to
-resolve, not a reason to edit the spec.
+Keep binding cross-module obligations here. State what is promised, to whom,
+its source, applicable scope and how to verify it. Resolve conflicts explicitly.
+Keep a chosen method in the module unless the method itself is required.
+Check the source and scope of mixed legacy entries before proposing changes.
 
 Add one file per contract area (e.g. \`compatibility.md\`, \`monetary-values.md\`).
 `;
 
 const RESEARCH_INDEX = `# Research
 
-Dated evidence: investigations, experiments, and the rationale behind
-decisions. Optional reading — consult it when you need to understand *why*
-a rule or design exists, or when checking whether an old conclusion still
-holds against the current code.
-
-A research note proves something was true at a point in time; before relying
-on it as current fact, verify against the code or the linked contract.
+Keep dated evidence and decision rationale here, off the routine reading path.
+For an important choice, record the goal and scope, alternatives, evidence
+and counterevidence, what remains a hypothesis, and when to revisit it.
+Link the original observation or experiment. Check applicability before reuse.
 `;
 
 const EMPTY_ROUTES =
@@ -239,7 +162,6 @@ export function scaffoldKnowledge() {
   };
 }
 
-const MD_LINK_RE = /\[[^\]]*\]\(([^)\s]+)\)/g;
 const EXTERNAL_LINK_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:|^#/;
 
 function isInside(candidate, root) {
