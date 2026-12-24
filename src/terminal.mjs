@@ -1,9 +1,9 @@
 // Human-oriented CLI rendering. Colors only on real TTYs; Unicode glyphs fall
-// back to ASCII for dumb terminals or NEO_TRELLIS_ASCII=1. Machine consumers
+// back to ASCII for dumb terminals or PERTEXO_ASCII=1. Machine consumers
 // should use --json instead of parsing this output.
 const env = process.env;
 const color = process.stdout.isTTY && !env.NO_COLOR && env.TERM !== 'dumb';
-const unicode = env.NEO_TRELLIS_ASCII !== '1' && env.TERM !== 'dumb';
+const unicode = env.PERTEXO_ASCII !== '1' && env.TERM !== 'dumb';
 const g = unicode
   ? { brand: '◆', ok: '✓', warn: '!', fail: '✗', bullet: '•', step: '›', rule: '─', dot: '·', more: '…' }
   : { brand: '*', ok: '+', warn: '!', fail: 'x', bullet: '-', step: '>', rule: '-', dot: '|', more: '...' };
@@ -17,7 +17,7 @@ let stepCount = 0;
 
 export function heading(command, root, mode) {
   stepCount = 0;
-  const title = `${paint('accent', `${g.brand} neo-trellis`)} ${paint('dim', g.dot)} ${paint('bold', clean(command))}`;
+  const title = `${paint('accent', `${g.brand} pertexo`)} ${paint('dim', g.dot)} ${paint('bold', clean(command))}`;
   const badge = mode ? (color ? paint('badge', ` ${clean(mode).toUpperCase()} `) : `[${clean(mode).toUpperCase()}]`) : '';
   out();
   out(`  ${title}${badge ? '  ' + badge : ''}`);
@@ -52,6 +52,7 @@ export function showPlan(output, verbose) {
   heading(output.command, output.root, output.preview ? 'preview' : 'apply');
   section('Plan');
   row('Platforms', output.platforms.join(', '));
+  if (output.move) row('Rename', `${output.move.from} -> ${output.move.to}`);
   row('Write', `${output.summary.filesToWrite} files ${g.dot} ${(output.summary.bytesToWrite / 1024).toFixed(1)} KiB`);
   row('Remove', `${output.remove.length} old integration paths`);
   if (verbose) list('Files to write', output.write, true);
@@ -60,5 +61,5 @@ export function showPlan(output, verbose) {
 }
 export function note(text) { out(); out(`  ${paint('dim', clean(text))}`); out(); }
 export function showError(message) {
-  console.error(`\n  ${paint('fail', `${g.fail} neo-trellis`)}  ${clean(message)}\n`);
+  console.error(`\n  ${paint('fail', `${g.fail} pertexo`)}  ${clean(message)}\n`);
 }

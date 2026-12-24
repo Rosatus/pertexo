@@ -16,7 +16,7 @@ import {
 } from '../src/knowledge.mjs';
 
 function tmpRoot() {
-  return fs.mkdtempSync(path.join(os.tmpdir(), 'neo-trellis-'));
+  return fs.mkdtempSync(path.join(os.tmpdir(), 'pertexo-'));
 }
 
 function writeScaffold(root) {
@@ -30,12 +30,12 @@ function writeScaffold(root) {
 test('scaffold returns all expected files', () => {
   const files = scaffoldKnowledge();
   assert.deepEqual(Object.keys(files).sort(), [
-    '.neo-trellis/map.md',
-    '.neo-trellis/modules/index.md',
-    '.neo-trellis/research/index.md',
-    '.neo-trellis/routes.json',
-    '.neo-trellis/skills/knowledge.md',
-    '.neo-trellis/spec/index.md',
+    '.pertexo/map.md',
+    '.pertexo/modules/index.md',
+    '.pertexo/research/index.md',
+    '.pertexo/routes.json',
+    '.pertexo/skills/knowledge.md',
+    '.pertexo/spec/index.md',
     'AGENTS.md',
   ]);
 });
@@ -50,28 +50,28 @@ test('scaffold templates contain no invented project facts', () => {
   const routes = JSON.parse(files[ROUTES_PATH]);
   assert.deepEqual(routes, { version: 1, routes: [] });
   // Internal skill is installed alongside knowledge.
-  assert.equal(files['.neo-trellis/skills/knowledge.md'], KNOWLEDGE_SKILL);
+  assert.equal(files['.pertexo/skills/knowledge.md'], KNOWLEDGE_SKILL);
 });
 
 test('ROUTER stays generic and does not hardcode project specifics', () => {
-  assert.match(ROUTER, /\.neo-trellis\/map\.md/);
+  assert.match(ROUTER, /\.pertexo\/map\.md/);
   assert.match(ROUTER, /routes\.json/);
-  assert.ok(ROUTER.includes('.neo-trellis/skills/knowledge.md'));
+  assert.ok(ROUTER.includes('.pertexo/skills/knowledge.md'));
   assert.doesNotMatch(ROUTER, /This project is|tech stack/i);
 });
 
 test('review precedes scoped development and all router targets are installed', () => {
   for (const entry of [ROUTER, KNOWLEDGE_SKILL]) {
-    const review = entry.indexOf('.neo-trellis/skills/review.md');
-    assert.ok(review >= 0 && review < entry.indexOf('.neo-trellis/map.md'));
+    const review = entry.indexOf('.pertexo/skills/review.md');
+    assert.ok(review >= 0 && review < entry.indexOf('.pertexo/map.md'));
     assert.match(entry, /read-only/i);
     assert.match(entry, /all matching[\s\S]+before editing/i);
     assert.doesNotMatch(entry, /startup: read map\.md/i);
   }
-  const skills = [...ROUTER.matchAll(/\.neo-trellis\/skills\/[\w-]+\.md/g)].map(m => m[0]);
+  const skills = [...ROUTER.matchAll(/\.pertexo\/skills\/[\w-]+\.md/g)].map(m => m[0]);
   for (const host of PLATFORMS) {
     const installed = platformFiles(host);
-    assert.deepEqual(skills.slice().sort(), Object.keys(installed).filter(k => k.startsWith('.neo-trellis/skills/')).sort());
+    assert.deepEqual(skills.slice().sort(), Object.keys(installed).filter(k => k.startsWith('.pertexo/skills/')).sort());
   }
 });
 
@@ -88,15 +88,15 @@ test('knowledge preserves scoped, evidenced corrections and session boundaries',
 
 test('knowledge distinguishes obligations and evidence without loading a project example', () => {
   const files = scaffoldKnowledge();
-  const skill = files['.neo-trellis/skills/knowledge.md'];
+  const skill = files['.pertexo/skills/knowledge.md'];
   for (const role of ['Goal', 'Contract', 'Decision', 'Fact', 'Hypothesis']) {
     assert.ok(skill.includes(role), role);
   }
   assert.match(skill, /preserve existing behavior/i);
   assert.match(skill, /repeated citation[\s\S]+authority/i);
   assert.match(skill, /source and scope/);
-  assert.match(files['.neo-trellis/spec/index.md'], /unless the method itself is required/);
-  assert.match(files['.neo-trellis/research/index.md'], /counterevidence[\s\S]+when to revisit/);
+  assert.match(files['.pertexo/spec/index.md'], /unless the method itself is required/);
+  assert.match(files['.pertexo/research/index.md'], /counterevidence[\s\S]+when to revisit/);
   assert.doesNotMatch(files[MAP_PATH] + skill, /Global constraints|loot|card above/i);
 });
 
@@ -145,7 +145,7 @@ test('inspect flags malformed and escaping routes', () => {
     JSON.stringify({
       version: 1,
       routes: [
-        { paths: ['../outside/'], knowledge: ['.neo-trellis/modules/x.md'] },
+        { paths: ['../outside/'], knowledge: ['.pertexo/modules/x.md'] },
       ],
     }),
   );
@@ -166,10 +166,10 @@ test('inspect collects all route schema errors structurally', () => {
     JSON.stringify({
       version: 1,
       routes: [
-        { paths: [], knowledge: ['.neo-trellis/modules/x.md'] },
+        { paths: [], knowledge: ['.pertexo/modules/x.md'] },
         { paths: ['src/'], knowledge: [] },
         { paths: ['src/'], knowledge: [42] },
-        { paths: 'src/', knowledge: ['.neo-trellis/modules/y.md'] },
+        { paths: 'src/', knowledge: ['.pertexo/modules/y.md'] },
       ],
     }),
   );
@@ -183,7 +183,7 @@ test('inspect does not follow symlinks during recursion', () => {
   const root = tmpRoot();
   writeScaffold(root);
   // A symlink pointing outside the root must not be walked.
-  const link = path.join(root, '.neo-trellis', 'outside-link');
+  const link = path.join(root, '.pertexo', 'outside-link');
   try {
     fs.symlinkSync(os.tmpdir(), link, 'junction');
   } catch {
@@ -201,12 +201,12 @@ test('routeKnowledge unions all matching routes (no prefix shadowing)', () => {
     JSON.stringify({
       version: 1,
       routes: [
-        { paths: ['src/'], knowledge: ['.neo-trellis/modules/core.md'] },
+        { paths: ['src/'], knowledge: ['.pertexo/modules/core.md'] },
         {
           paths: ['src/payments/'],
           knowledge: [
-            '.neo-trellis/modules/payments.md',
-            '.neo-trellis/spec/compatibility.md',
+            '.pertexo/modules/payments.md',
+            '.pertexo/spec/compatibility.md',
           ],
         },
       ],
@@ -220,9 +220,9 @@ test('routeKnowledge unions all matching routes (no prefix shadowing)', () => {
     'docs/guide.md',
   ]);
   assert.deepEqual(result.knowledge, [
-    '.neo-trellis/modules/core.md',
-    '.neo-trellis/modules/payments.md',
-    '.neo-trellis/spec/compatibility.md',
+    '.pertexo/modules/core.md',
+    '.pertexo/modules/payments.md',
+    '.pertexo/spec/compatibility.md',
   ]);
   assert.deepEqual(result.unmatched, ['docs/guide.md']);
 });
@@ -235,17 +235,17 @@ test('routeKnowledge collects global + nested + specific routes together', () =>
     JSON.stringify({
       version: 1,
       routes: [
-        { paths: ['./'], knowledge: ['.neo-trellis/spec/global.md'] },
-        { paths: ['src/'], knowledge: ['.neo-trellis/modules/core.md'] },
-        { paths: ['src/payments/'], knowledge: ['.neo-trellis/modules/payments.md'] },
+        { paths: ['./'], knowledge: ['.pertexo/spec/global.md'] },
+        { paths: ['src/'], knowledge: ['.pertexo/modules/core.md'] },
+        { paths: ['src/payments/'], knowledge: ['.pertexo/modules/payments.md'] },
       ],
     }),
   );
   const result = routeKnowledge(root, ['src/payments/refund.ts']);
   assert.deepEqual(result.knowledge, [
-    '.neo-trellis/modules/core.md',
-    '.neo-trellis/modules/payments.md',
-    '.neo-trellis/spec/global.md',
+    '.pertexo/modules/core.md',
+    '.pertexo/modules/payments.md',
+    '.pertexo/spec/global.md',
   ]);
 });
 
@@ -307,9 +307,9 @@ test('routeKnowledge normalizes windows separators and leading ./', () => {
     path.join(root, ROUTES_PATH),
     JSON.stringify({
       version: 1,
-      routes: [{ paths: ['src/'], knowledge: ['.neo-trellis/modules/core.md'] }],
+      routes: [{ paths: ['src/'], knowledge: ['.pertexo/modules/core.md'] }],
     }),
   );
   const result = routeKnowledge(root, ['./src\\util.ts']);
-  assert.deepEqual(result.knowledge, ['.neo-trellis/modules/core.md']);
+  assert.deepEqual(result.knowledge, ['.pertexo/modules/core.md']);
 });

@@ -26,23 +26,40 @@ export function contentMatches(root, relative, content) {
   if (!fs.existsSync(target)) return false;
   return fs.readFileSync(target).equals(Buffer.isBuffer(content) ? content : Buffer.from(content));
 }
-function assertTree(target) {
+export function assertTree(target) {
   const stat = fs.lstatSync(target);
-  if (stat.isSymbolicLink()) throw new Error(`Refusing symlink in backup: ${target}`);
+  if (stat.isSymbolicLink()) throw new Error(`Refusing symlink: ${target}`);
+  if (!stat.isDirectory() && !stat.isFile()) throw new Error(`Unsupported file: ${target}`);
   if (stat.isDirectory()) for (const name of fs.readdirSync(target)) assertTree(path.join(target, name));
 }
+
+// Planning and preview read the original tree. Writes use post-rename paths.
+export function originalPath(name, move) {
+  return move && name.startsWith(move.to + '/') ? move.from + name.slice(move.to.length) : name;
+}
+export function changedWrites(root, { writes, move }) {
+  return [...writes].filter(([name, text]) => !contentMatches(root, originalPath(name, move), text));
+}
 export function applyPlan(root, plan, { onProgress = () => {} } = {}) {
-  const writes = [...plan.writes].filter(([name, text]) => !contentMatches(root, name, text));
+  const { move } = plan;
+  const writes = changedWrites(root, plan);
   const removals = plan.removals.filter(name => fs.existsSync(safePath(root, name)));
-  const names = [...new Set([...writes.map(([name]) => name), ...removals])];
+  const paths = [...new Set([...writes.map(([name]) => name), ...removals])];
+  // Back up the entire old directory once, including user attachments.
+  const names = move ? [move.from, move.to, ...paths.filter(name =>
+    !name.startsWith(move.from + '/') && !name.startsWith(move.to + '/'))] : paths;
+  if (move && fs.existsSync(safePath(root, move.to))) throw new Error(`Destination already exists: ${move.to}`);
   if (!names.length) return { backup: null, changed: 0 };
   for (const name of names) {
     const target = safePath(root, name);
     if (fs.existsSync(target)) assertTree(target);
   }
-  const backupRel = `.neo-trellis-backups/${new Date().toISOString().replace(/[:.]/g, '-')}-${randomUUID().slice(0, 8)}`;
+  const backupRel = `.pertexo-backups/${new Date().toISOString().replace(/[:.]/g, '-')}-${randomUUID().slice(0, 8)}`;
   const backup = safePath(root, backupRel);
   fs.mkdirSync(backup, { recursive: true });
+  // Even a failed upgrade may leave a full knowledge backup before the
+  // project's .gitignore has been updated. Keep it out of Git from the start.
+  fs.writeFileSync(path.join(backup, '.gitignore'), '*\n', { flag: 'wx' });
   onProgress('Backup', 'Saving replaced integrations and configuration');
   const existing = [];
   for (const name of names) {
@@ -55,9 +72,18 @@ export function applyPlan(root, plan, { onProgress = () => {} } = {}) {
     }
   }
   fs.writeFileSync(path.join(backup, 'manifest.json'), JSON.stringify({ version: 1, paths: names, existing }, null, 2) + '\n');
+  if (move) {
+    onProgress('Rename', `${move.from} -> ${move.to}`);
+    const dest = safePath(root, move.to);
+    if (fs.existsSync(dest)) throw new Error(`Destination already exists: ${move.to}`);
+    fs.renameSync(safePath(root, move.from), dest);
+  }
   try {
     onProgress('Apply', `Writing ${writes.length} files and retiring ${removals.length} old integrations`);
-    for (const name of removals) fs.rmSync(safePath(root, name), { recursive: true, force: true });
+    for (const name of removals) {
+      const target = move && name.startsWith(move.from + '/') ? move.to + name.slice(move.from.length) : name;
+      fs.rmSync(safePath(root, target), { recursive: true, force: true });
+    }
     for (const [name, text] of writes) {
       const target = safePath(root, name);
       fs.mkdirSync(path.dirname(target), { recursive: true });
@@ -75,5 +101,5 @@ export function applyPlan(root, plan, { onProgress = () => {} } = {}) {
     }
     throw new Error(`Apply failed; restored backed-up files: ${error.message}`);
   }
-  return { backup: backupRel, changed: names.length };
+  return { backup: backupRel, changed: paths.length + (move ? 1 : 0) };
 }

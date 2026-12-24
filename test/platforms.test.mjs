@@ -18,14 +18,14 @@ import { REVIEW_SKILL } from "../src/review.mjs";
 // ---------------------------------------------------------------------------
 test("platformFiles returns expected skill paths per platform", () => {
   assert.ok(
-    platformFiles("codex")[".agents/skills/neo-trellis/SKILL.md"],
+    platformFiles("codex")[".agents/skills/pertexo/SKILL.md"],
   );
   assert.ok(
-    platformFiles("claude")[".claude/skills/neo-trellis/SKILL.md"],
+    platformFiles("claude")[".claude/skills/pertexo/SKILL.md"],
   );
-  assert.ok(platformFiles("pi")[".pi/skills/neo-trellis/SKILL.md"]);
+  assert.ok(platformFiles("pi")[".pi/skills/pertexo/SKILL.md"]);
   assert.ok(
-    platformFiles("antigravity")[".agents/skills/neo-trellis/SKILL.md"],
+    platformFiles("antigravity")[".agents/skills/pertexo/SKILL.md"],
   );
 });
 
@@ -33,9 +33,9 @@ test("every host and internal entry use the same read-only, two-stage review", (
   const directories = { codex: ".agents", antigravity: ".agents", claude: ".claude", pi: ".pi" };
   for (const platform of PLATFORMS) {
     const files = platformFiles(platform);
-    const entry = files[directories[platform] + "/skills/neo-trellis-review/SKILL.md"];
-    assert.equal(files[".neo-trellis/skills/review.md"], REVIEW_SKILL);
-    assert.match(entry, /^---\nname: neo-trellis-review\ndescription: .+\n---\n\n/);
+    const entry = files[directories[platform] + "/skills/pertexo-review/SKILL.md"];
+    assert.equal(files[".pertexo/skills/review.md"], REVIEW_SKILL);
+    assert.match(entry, /^---\nname: pertexo-review\ndescription: .+\n---\n\n/);
     assert.equal(entry.split("\n---\n\n")[1], REVIEW_SKILL);
   }
   const review = REVIEW_SKILL.replace(/\s+/g, " ");
@@ -50,7 +50,7 @@ test("every host and internal entry use the same read-only, two-stage review", (
 test("plans and PRDs retain confirmation, trial and independent acceptance boundaries", () => {
   const files = platformFiles("codex");
   const [plan, prd] = ["plan", "prd"].map(name =>
-    files[".neo-trellis/skills/" + name + ".md"].replace(/\s+/g, " "));
+    files[".pertexo/skills/" + name + ".md"].replace(/\s+/g, " "));
   for (const skill of [plan, prd]) {
     assert.match(skill, /review\.md before.*map/);
     assert.match(skill, /representative trial.*expand, adjust or stop/);
@@ -71,10 +71,10 @@ test("plans and PRDs retain confirmation, trial and independent acceptance bound
 });
 
 test("only Codex installs a hook runtime", () => {
-  assert.ok(platformFiles("codex")[".neo-trellis/runtime/session.mjs"]);
+  assert.ok(platformFiles("codex")[".pertexo/runtime/session.mjs"]);
   for (const p of ["claude", "pi", "antigravity"]) {
     const files = platformFiles(p);
-    assert.equal(files[".neo-trellis/runtime/session.mjs"], undefined, p);
+    assert.equal(files[".pertexo/runtime/session.mjs"], undefined, p);
     assert.equal(files[".pi/extensions/neo-trellis.ts"], undefined, p);
   }
 });
@@ -82,7 +82,7 @@ test("only Codex installs a hook runtime", () => {
 test("skill body embeds KNOWLEDGE_SKILL, not a stale copy", () => {
   for (const p of PLATFORMS) {
     const skill = Object.values(platformFiles(p)).find((t) =>
-      t.startsWith("---\nname: neo-trellis"),
+      t.startsWith("---\nname: pertexo"),
     );
     assert.ok(skill, p);
     assert.ok(skill.includes(KNOWLEDGE_SKILL));
@@ -112,14 +112,14 @@ test("claude, pi and antigravity need no hook edits", () => {
 // Runtime hook: simulate hosts piping JSON on stdin
 // ---------------------------------------------------------------------------
 function fixture(routes = []) {
-  const dir = mkdtempSync(join(tmpdir(), "neotrellis-"));
-  mkdirSync(join(dir, ".neo-trellis"), { recursive: true });
+  const dir = mkdtempSync(join(tmpdir(), "pertexo-"));
+  mkdirSync(join(dir, ".pertexo"), { recursive: true });
   writeFileSync(
-    join(dir, ".neo-trellis", "routes.json"),
+    join(dir, ".pertexo", "routes.json"),
     JSON.stringify({ version: 1, routes }),
   );
   writeFileSync(
-    join(dir, ".neo-trellis", "map.md"),
+    join(dir, ".pertexo", "map.md"),
     "# Project map\n",
   );
   return dir;
@@ -127,9 +127,9 @@ function fixture(routes = []) {
 
 function runHook(root, execCwd, stdinText) {
   const files = platformFiles("codex");
-  const runtime = join(root, ".neo-trellis", "runtime", "session.mjs");
+  const runtime = join(root, ".pertexo", "runtime", "session.mjs");
   mkdirSync(dirname(runtime), { recursive: true });
-  writeFileSync(runtime, files[".neo-trellis/runtime/session.mjs"]);
+  writeFileSync(runtime, files[".pertexo/runtime/session.mjs"]);
   const out = execFileSync("node", [runtime], {
     cwd: execCwd,
     input: stdinText,
@@ -143,7 +143,7 @@ test("SessionStart/startup emits short nav via nested output only", () => {
   const dir = fixture([
     {
       paths: ["src/payments/"],
-      knowledge: [".neo-trellis/modules/payments.md"],
+      knowledge: [".pertexo/modules/payments.md"],
     },
   ]);
   const res = runHook(
@@ -225,12 +225,12 @@ test("non-string cwd falls back to process.cwd()", () => {
   rmSync(dir, { recursive: true, force: true });
 });
 
-test("exits silently with no .neo-trellis root", () => {
-  const dir = mkdtempSync(join(tmpdir(), "neotrellis-none-"));
+test("exits silently with no .pertexo root", () => {
+  const dir = mkdtempSync(join(tmpdir(), "pertexo-none-"));
   const files = platformFiles("codex");
   const runtime = join(dir, "runtime", "session.mjs");
   mkdirSync(dirname(runtime), { recursive: true });
-  writeFileSync(runtime, files[".neo-trellis/runtime/session.mjs"]);
+  writeFileSync(runtime, files[".pertexo/runtime/session.mjs"]);
   const out = execFileSync("node", [runtime], {
     cwd: dir,
     input: JSON.stringify({

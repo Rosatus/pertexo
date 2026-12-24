@@ -1,36 +1,50 @@
 import { scaffoldKnowledge, ROUTER } from './knowledge.mjs';
 import { platformFiles, integrationEdits, PLATFORMS, HOOK_COMMAND } from './platforms.mjs';
-import { read, digest } from './storage.mjs';
+import { read, digest, originalPath } from './storage.mjs';
+import { knowledgeMove, rebaseKnowledge, LEGACY_HOOK } from './upgrade.mjs';
 
 export { PLATFORMS };
 export function mergeRouter(existing = '') {
-  const start = '<!-- NEO-TRELLIS:START -->';
-  const end = '<!-- NEO-TRELLIS:END -->';
-  const block = `${start}\n${ROUTER.trim()}\n${end}`;
-  if (existing.includes(start) !== existing.includes(end)) throw new Error('Malformed neo-trellis managed block');
+  const legacy = /<!-- NEO-TRELLIS:(START|END) -->/.test(existing);
+  if (legacy && /<!-- PERTEXO:(START|END) -->/.test(existing)) throw new Error('Ambiguous managed blocks for both Neo-Trellis and Pertexo');
+  const tag = legacy ? 'NEO-TRELLIS' : 'PERTEXO';
+  const start = `<!-- ${tag}:START -->`;
+  const end = `<!-- ${tag}:END -->`;
+  const block = `<!-- PERTEXO:START -->\n${ROUTER.trim()}\n<!-- PERTEXO:END -->`;
+  if (existing.includes(start) !== existing.includes(end)) throw new Error('Malformed pertexo managed block');
   if (existing.includes(start)) {
-    if (existing.indexOf(end) < existing.indexOf(start) || existing.split(start).length !== 2 || existing.split(end).length !== 2) throw new Error('Ambiguous neo-trellis managed block');
+    if (existing.indexOf(end) < existing.indexOf(start) || existing.split(start).length !== 2 || existing.split(end).length !== 2) throw new Error('Ambiguous pertexo managed block');
     return existing.slice(0, existing.indexOf(start)) + block + existing.slice(existing.indexOf(end) + end.length);
   }
   return existing + (existing && !existing.endsWith('\n') ? '\n' : '') + (existing ? '\n' : '') + block + '\n';
 }
 export function planInstall(root, selected) {
   const writes = new Map();
-  const current = name => writes.get(name) ?? read(root, name);
-  const oldText = read(root, '.neo-trellis/manifest.json');
-  const previous = oldText ? JSON.parse(oldText) : { platforms: [], managed: {} };
+  const move = knowledgeMove(root);
+  const current = name => writes.get(name) ?? read(root, originalPath(name, move));
+  const oldText = current('.pertexo/manifest.json');
+  const previous = oldText === undefined ? { version: 1, platforms: [], managed: {} } : JSON.parse(oldText);
+  if (previous?.version !== 1 || !Array.isArray(previous.platforms) || !previous.managed ||
+      typeof previous.managed !== 'object' || Array.isArray(previous.managed)) {
+    throw new Error(`Invalid installation manifest: ${originalPath('.pertexo/manifest.json', move)}`);
+  }
   const platforms = [...new Set([...previous.platforms, ...selected])].sort();
   if (!platforms.length || platforms.some(p => !PLATFORMS.includes(p))) throw new Error(`Select supported platforms: ${PLATFORMS.map(p => `--${p}`).join(' ')}`);
-  const managed = { ...previous.managed };
-  const desired = new Set();
+  const managed = {};
   const removals = [];
   const notes = [];
-  for (const [name, text] of Object.entries(scaffoldKnowledge())) if (!['AGENTS.md', '.neo-trellis/skills/knowledge.md'].includes(name) && current(name) === undefined) writes.set(name, text);
+  if (move) {
+    rebaseKnowledge(root, writes);
+    notes.push('Upgrading Neo-Trellis. Review custom scripts and references outside the managed files.');
+  }
+  for (const [name, text] of Object.entries(scaffoldKnowledge())) if (!['AGENTS.md', '.pertexo/skills/knowledge.md'].includes(name) && current(name) === undefined) writes.set(name, text);
   for (const platform of platforms) {
     for (const [name, text] of Object.entries(platformFiles(platform))) {
-      desired.add(name);
+      const source = originalPath(name, move);
       const existing = current(name);
-      if (existing !== undefined && existing !== text && (!managed[name] || digest(existing) !== managed[name])) throw new Error(`Locally modified integration; preserve or reconcile it before installing: ${name}`);
+      if (existing !== undefined && existing !== text && !matches(existing, previous.managed[source])) {
+        throw new Error(`Locally modified integration; preserve or reconcile it before installing: ${source}`);
+      }
       writes.set(name, text);
       managed[name] = digest(text);
     }
@@ -50,7 +64,7 @@ export function planInstall(root, selected) {
       let removed = false;
       config.hooks.SessionStart = groups.flatMap(group => {
         if (!Array.isArray(group?.hooks)) return [group];
-        const hooks = group.hooks.filter(hook => hook?.command !== HOOK_COMMAND);
+        const hooks = group.hooks.filter(hook => hook?.command !== HOOK_COMMAND && hook?.command !== LEGACY_HOOK);
         if (hooks.length === group.hooks.length) return [group];
         removed = true;
         return hooks.length ? [{ ...group, hooks }] : [];
@@ -67,30 +81,39 @@ export function planInstall(root, selected) {
       }
     }
   }
-  const retired = [
-    '.pi/extensions/neo-trellis.ts', '.neo-trellis/runtime/session.mjs',
-    '.neo-trellis/skills/migrate.md',
-    ...['.agents', '.claude', '.pi'].map(dir => dir + '/skills/neo-trellis-migrate/SKILL.md'),
-  ];
-  for (const name of retired) {
+  // Never use arbitrary manifest keys as deletion targets.
+  function retire(name, active = false) {
     const oldHash = previous.managed[name];
-    if (!oldHash || desired.has(name)) continue;
-    const existing = current(name);
-    if (existing === undefined) {
-      delete managed[name];
-    } else if (digest(existing) === oldHash) {
-      if (!removals.includes(name)) removals.push(name);
-      delete managed[name];
-    } else {
-      delete managed[name];
-      notes.push(`Retained locally modified retired integration: ${name}`);
+    if (!oldHash) return;
+    const existing = read(root, name);
+    if (existing === undefined) return;
+    if (matches(existing, oldHash)) removals.push(name);
+    else if (active) throw new Error(`Locally modified integration; preserve or reconcile it before installing: ${name}`);
+    else notes.push(`Retained locally modified retired integration: ${name}`);
+  }
+  if (!managed['.pertexo/runtime/session.mjs']) retire(originalPath('.pertexo/runtime/session.mjs', move));
+  if (move) {
+    retire('.pi/extensions/neo-trellis.ts');
+    retire('.neo-trellis/skills/migrate.md');
+    for (const dir of ['.agents', '.claude', '.pi']) {
+      for (const suffix of ['', '-review', '-plan', '-prd', '-migrate']) {
+        retire(`${dir}/skills/neo-trellis${suffix}/SKILL.md`, suffix !== '-migrate');
+      }
     }
   }
   writes.set('AGENTS.md', mergeRouter(current('AGENTS.md')));
   if (platforms.includes('claude')) writes.set('CLAUDE.md', mergeRouter(current('CLAUDE.md')));
-  writes.set('.neo-trellis/manifest.json', JSON.stringify({ version: 1, platforms, managed }, null, 2) + '\n');
-  const ignore = current('.gitignore') ?? '';
-  const additions = ['.neo-trellis-backups/', '.neo-trellis/runtime-state/'].filter(line => !ignore.split(/\r?\n/).includes(line));
+  writes.set('.pertexo/manifest.json', JSON.stringify({ version: 1, platforms, managed }, null, 2) + '\n');
+  const original = current('.gitignore') ?? '';
+  // Keep private knowledge ignored at its new location. Old backups stay put.
+  const ignore = move ? original.replace(/^(!?\/?)[.]neo-trellis(?=\/|\r?$)/gm, '$1.pertexo') : original;
+  if (ignore !== original) writes.set('.gitignore', ignore);
+  const additions = ['.pertexo-backups/', '.pertexo/runtime-state/'].filter(line => !ignore.split(/\r?\n/).includes(line));
   if (additions.length) writes.set('.gitignore', ignore + (ignore && !ignore.endsWith('\n') ? '\n' : '') + additions.join('\n') + '\n');
-  return { platforms, writes, removals, notes };
+  return { platforms, writes, removals, notes, move };
+}
+
+// Git may check out LF templates with CRLF endings on Windows.
+function matches(text, hash) {
+  return hash && (digest(text) === hash || digest(text.replaceAll('\r\n', '\n')) === hash);
 }

@@ -1,4 +1,4 @@
-// Neo-Trellis platform file generation. Zero-dependency, Node >= 20, ESM.
+// Pertexo platform file generation. Zero-dependency, Node >= 20, ESM.
 // platformFiles(platform) -> { relativePath: fileText }
 // integrationEdits(platform) -> [{ path, hook }] partial hook config to MERGE,
 // never a whole-file replacement.
@@ -8,7 +8,7 @@ import { PRD_SKILL, PRD_SKILL_MD } from "./prd.mjs";
 import { PLAN_SKILL, PLAN_SKILL_MD } from "./plan.mjs";
 import { REVIEW_SKILL, REVIEW_SKILL_MD } from "./review.mjs";
 
-const RUNTIME_PATH = ".neo-trellis/runtime/session.mjs";
+const RUNTIME_PATH = ".pertexo/runtime/session.mjs";
 export const HOOK_COMMAND = `node ${RUNTIME_PATH}`;
 
 // ---------------------------------------------------------------------------
@@ -16,7 +16,7 @@ export const HOOK_COMMAND = `node ${RUNTIME_PATH}`;
 // the agent sees one consistent workflow regardless of harness.
 // ---------------------------------------------------------------------------
 const SKILL_MD = `---
-name: neo-trellis
+name: pertexo
 description: Navigate scoped knowledge, build a map, record corrections and update knowledge after development.
 ---
 
@@ -27,7 +27,7 @@ ${KNOWLEDGE_SKILL}`;
 // it must not import anything outside itself.
 // ---------------------------------------------------------------------------
 const SESSION_RUNTIME = String.raw`#!/usr/bin/env node
-// neo-trellis session hook: emits a SHORT navigation entry on
+// pertexo session hook: emits a SHORT navigation entry on
 // startup / resume / compact / clear. It never inlines document bodies and
 // never restores a previous task.
 import { existsSync, readFileSync } from "node:fs";
@@ -47,7 +47,7 @@ function readStdin() {
 function findRoot(start) {
   let dir = start;
   for (let i = 0; i < 20; i++) {
-    if (existsSync(join(dir, ".neo-trellis"))) return dir;
+    if (existsSync(join(dir, ".pertexo"))) return dir;
     const parent = dirname(dir);
     if (parent === dir) return null;
     dir = parent;
@@ -57,8 +57,8 @@ function findRoot(start) {
 
 function navigation(source) {
   const lines = [
-    "[neo-trellis] Direction review: .neo-trellis/skills/review.md before history.",
-    "Development: .neo-trellis/map.md and .neo-trellis/routes.json.",
+    "[pertexo] Direction review: .pertexo/skills/review.md before history.",
+    "Development: .pertexo/map.md and .pertexo/routes.json.",
   ];
   if (source === "compact" || source === "resume") {
     lines.push("Recover the phase and any preliminary finding. Only for development, reload the relevant module entry.");
@@ -94,10 +94,10 @@ process.stdout.write(
 `;
 
 const SKILL_PATHS = {
-  codex: ".agents/skills/neo-trellis/SKILL.md",
-  claude: ".claude/skills/neo-trellis/SKILL.md",
-  pi: ".pi/skills/neo-trellis/SKILL.md",
-  antigravity: ".agents/skills/neo-trellis/SKILL.md",
+  codex: ".agents/skills/pertexo/SKILL.md",
+  claude: ".claude/skills/pertexo/SKILL.md",
+  pi: ".pi/skills/pertexo/SKILL.md",
+  antigravity: ".agents/skills/pertexo/SKILL.md",
 };
 
 export const PLATFORMS = Object.keys(SKILL_PATHS);
@@ -111,13 +111,13 @@ export function platformFiles(platform) {
   }
   const files = {
     [skillPath]: SKILL_MD,
-    [skillPath.replace('/neo-trellis/', '/neo-trellis-review/')]: REVIEW_SKILL_MD,
-    '.neo-trellis/skills/review.md': REVIEW_SKILL,
-    [skillPath.replace('/neo-trellis/', '/neo-trellis-plan/')]: PLAN_SKILL_MD,
-    '.neo-trellis/skills/plan.md': PLAN_SKILL,
-    [skillPath.replace('/neo-trellis/', '/neo-trellis-prd/')]: PRD_SKILL_MD,
-    '.neo-trellis/skills/prd.md': PRD_SKILL,
-    '.neo-trellis/skills/knowledge.md': KNOWLEDGE_SKILL,
+    [skillPath.replace('/pertexo/', '/pertexo-review/')]: REVIEW_SKILL_MD,
+    '.pertexo/skills/review.md': REVIEW_SKILL,
+    [skillPath.replace('/pertexo/', '/pertexo-plan/')]: PLAN_SKILL_MD,
+    '.pertexo/skills/plan.md': PLAN_SKILL,
+    [skillPath.replace('/pertexo/', '/pertexo-prd/')]: PRD_SKILL_MD,
+    '.pertexo/skills/prd.md': PRD_SKILL,
+    '.pertexo/skills/knowledge.md': KNOWLEDGE_SKILL,
   };
   if (platform === "codex") {
     files[RUNTIME_PATH] = SESSION_RUNTIME;

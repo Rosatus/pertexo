@@ -31,7 +31,7 @@ separately. Never weaken tests or silently change a contract.
 `;
 
 export const REVIEW_SKILL_MD = `---
-name: neo-trellis-review
+name: pertexo-review
 description: Assess direction or inherited decisions from raw evidence before history. Skip routine fixes and code reviews.
 ---
 

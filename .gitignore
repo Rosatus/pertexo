@@ -1,10 +1,11 @@
 node_modules/
 *.tgz
 .neo-trellis-backups/
-.neo-trellis/runtime-state/
+.pertexo/runtime-state/
 .env
 .env.*
 !.env.example
 .npmrc
 *.log
 docs/excavatorsim-migration-evaluation.*
+.pertexo-backups/

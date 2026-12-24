@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "platforms": [
+    "antigravity",
+    "claude",
+    "codex",
+    "pi"
+  ],
+  "managed": {
+    ".agents/skills/pertexo/SKILL.md": "44e0a07f67d29692490e8971f8a63e5d8b3af4cf037b77ea0bae24ab3d367b7d",
+    ".agents/skills/pertexo-review/SKILL.md": "ef69bf4a4184dac035dfb6b7f8fb109cb479ebf52c6f7e32aa5ad420ee3cf6ec",
+    ".pertexo/skills/review.md": "a1d7a27f36c4f6b1005984eb1f06937c7e0daaf9f64c28cffcca8436c4717d28",
+    ".agents/skills/pertexo-plan/SKILL.md": "4c7bfcdbf4a105edb2c2547bb0e7e787ecdc09e1e620e9cdcdc5687edb8a02da",
+    ".pertexo/skills/plan.md": "68c09ba26c7663344aea84f602f5f03eee2a00015ce00fbc76951f343faccc13",
+    ".agents/skills/pertexo-prd/SKILL.md": "af7f78413aa63190efc15a49f4a89fa09c29e34de4e3908f9d2bc7f97177e3e9",
+    ".pertexo/skills/prd.md": "e97caf8864b9e97c560f124497191347cbda9b0d44ee750340660855c2b7ab77",
+    ".pertexo/skills/knowledge.md": "77b85e2f3856dc6f795b21037f39a367f8b077a38cd46aa9751036cebae62126",
+    ".claude/skills/pertexo/SKILL.md": "44e0a07f67d29692490e8971f8a63e5d8b3af4cf037b77ea0bae24ab3d367b7d",
+    ".claude/skills/pertexo-review/SKILL.md": "ef69bf4a4184dac035dfb6b7f8fb109cb479ebf52c6f7e32aa5ad420ee3cf6ec",
+    ".claude/skills/pertexo-plan/SKILL.md": "4c7bfcdbf4a105edb2c2547bb0e7e787ecdc09e1e620e9cdcdc5687edb8a02da",
+    ".claude/skills/pertexo-prd/SKILL.md": "af7f78413aa63190efc15a49f4a89fa09c29e34de4e3908f9d2bc7f97177e3e9",
+    ".pertexo/runtime/session.mjs": "df3c187ab15be3f2bc8717abe716dc9f87b5bf6a395ce1d31e8626c499acfc2d",
+    ".pi/skills/pertexo/SKILL.md": "44e0a07f67d29692490e8971f8a63e5d8b3af4cf037b77ea0bae24ab3d367b7d",
+    ".pi/skills/pertexo-review/SKILL.md": "ef69bf4a4184dac035dfb6b7f8fb109cb479ebf52c6f7e32aa5ad420ee3cf6ec",
+    ".pi/skills/pertexo-plan/SKILL.md": "4c7bfcdbf4a105edb2c2547bb0e7e787ecdc09e1e620e9cdcdc5687edb8a02da",
+    ".pi/skills/pertexo-prd/SKILL.md": "af7f78413aa63190efc15a49f4a89fa09c29e34de4e3908f9d2bc7f97177e3e9"
+  }
+}

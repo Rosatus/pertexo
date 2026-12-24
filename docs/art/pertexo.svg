@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1440 430" width="1440" height="430" role="img" aria-labelledby="title desc">
+  <title id="title">Pertexo</title>
+  <desc id="desc">Pertexe modo quod exorsus es. Threads of indigo, madder and gold weave around a Roman inscription.</desc>
+  <defs>
+    <pattern id="linen" width="5" height="5" patternUnits="userSpaceOnUse">
+      <path d="M0 1H5M1 0V5" stroke="#a28960" opacity=".06" fill="none"/>
+    </pattern>
+    <g id="star">
+      <path fill="#b87739" d="M0 -16 Q1 -2 13 0 Q1 1 0 16 Q-1 1 -13 0 Q-1 -2 0 -16Z"/>
+      <path fill="#9a412e" d="M-7 -7L0 -3L7 -7L3 0L7 7L0 3L-7 7L-3 0Z"/>
+    </g>
+    <clipPath id="warp"><path d="M30 150H145V285L71 345H30Z"/></clipPath>
+    <clipPath id="indigo"><path d="M150 46H286V279H150Z"/></clipPath>
+    <clipPath id="madder"><path d="M77 316L152 277H310V400H77Z"/></clipPath>
+    <g id="strands">
+      <g id="strand0">
+        <path d="M142 -15C348 154 41 126 51 249S354 238 243 458"/>
+        <path d="M154 -15C346 154 46 126 55 249S344 238 237 458"/>
+        <path d="M166 -15C344 154 51 126 59 249S334 238 231 458"/>
+        <path d="M178 -15C342 154 56 126 63 249S324 238 225 458"/>
+        <path d="M190 -15C340 154 61 126 67 249S314 238 219 458"/>
+        <path d="M202 -15C338 154 66 126 71 249S304 238 213 458"/>
+        <path d="M214 -15C336 154 71 126 75 249S294 238 207 458"/>
+        <path d="M226 -15C334 154 76 126 79 249S284 238 201 458"/>
+        <path d="M238 -15C332 154 81 126 83 249S274 238 195 458"/>
+        <path d="M250 -15C330 154 86 126 87 249S264 238 189 458"/>
+        <path d="M262 -15C328 154 91 126 91 249S254 238 183 458"/>
+      </g>
+      <g id="strand1">
+        <path d="M12 -15C40 134 251 79 251 202S20 308 -20 462"/>
+        <path d="M18 -15C50 134 248 79 248 202S29 308 -14 462"/>
+        <path d="M24 -15C60 134 245 79 245 202S38 308 -8 462"/>
+        <path d="M30 -15C70 134 242 79 242 202S47 308 -2 462"/>
+        <path d="M36 -15C80 134 239 79 239 202S56 308 4 462"/>
+        <path d="M42 -15C90 134 236 79 236 202S65 308 10 462"/>
+        <path d="M48 -15C100 134 233 79 233 202S74 308 16 462"/>
+        <path d="M54 -15C110 134 230 79 230 202S83 308 22 462"/>
+        <path d="M60 -15C120 134 227 79 227 202S92 308 28 462"/>
+        <path d="M66 -15C130 134 224 79 224 202S101 308 34 462"/>
+        <path d="M72 -15C140 134 221 79 221 202S110 308 40 462"/>
+        <path d="M78 -15C150 134 218 79 218 202S119 308 46 462"/>
+        <path d="M84 -15C160 134 215 79 215 202S128 308 52 462"/>
+        <path d="M90 -15C170 134 212 79 212 202S137 308 58 462"/>
+        <path d="M96 -15C180 134 209 79 209 202S146 308 64 462"/>
+        <path d="M102 -15C190 134 206 79 206 202S155 308 70 462"/>
+      </g>
+      <g id="strand2">
+        <path d="M-20 59C125 47 32 385 179 365S194 98 -20 282"/>
+        <path d="M-20 64C121 53 34 378 184 361S187 102 -20 288"/>
+        <path d="M-20 69C117 59 36 371 189 357S180 106 -20 294"/>
+        <path d="M-20 74C113 65 38 364 194 353S173 110 -20 300"/>
+        <path d="M-20 79C109 71 40 357 199 349S166 114 -20 306"/>
+        <path d="M-20 84C105 77 42 350 204 345S159 118 -20 312"/>
+        <path d="M-20 89C101 83 44 343 209 341S152 122 -20 318"/>
+        <path d="M-20 94C97 89 46 336 214 337S145 126 -20 324"/>
+        <path d="M-20 99C93 95 48 329 219 333S138 130 -20 330"/>
+        <path d="M-20 104C89 101 50 322 224 329S131 134 -20 336"/>
+        <path d="M-20 109C85 107 52 315 229 325S124 138 -20 342"/>
+        <path d="M-20 114C81 113 54 308 234 321S117 142 -20 348"/>
+        <path d="M-20 119C77 119 56 301 239 317S110 146 -20 354"/>
+      </g>
+    </g>
+    <g id="loom" fill="none">
+      <!-- Lay the warp, then lift each colour at alternate crossings. -->
+      <use id="gold" xlink:href="#strand0" stroke="#b98143" stroke-width="1.2"/>
+      <use id="blue" xlink:href="#strand1" stroke="#214652" stroke-width="1.95"/>
+      <use id="red" xlink:href="#strand2" stroke="#a13f28" stroke-width="1.7"/>
+      <g stroke="#fbf5e7" stroke-width="6">
+        <g clip-path="url(#warp)"><use xlink:href="#strand0"/><use xlink:href="#gold"/></g>
+        <g clip-path="url(#indigo)"><use xlink:href="#strand1"/><use xlink:href="#blue"/></g>
+        <g clip-path="url(#madder)"><use xlink:href="#strand2"/><use xlink:href="#red"/></g>
+      </g>
+    </g>
+    <g id="rule" fill="none" stroke="#ad773d">
+      <path d="M350 0H675M765 0H1090" stroke-width="1"/>
+      <path d="M342 0l-9 -3 -9 3 9 3ZM1098 0l9 -3 9 3 -9 3Z" fill="#ad773d"/>
+      <path d="M680 0q40 -34 80 0q-40 34 -80 0Z"/>
+      <path d="M680 0q40 -16 80 0q-40 16 -80 0Z"/>
+      <circle cx="720" r="21"/>
+      <use xlink:href="#star" x="720" stroke="none"/>
+    </g>
+    <!-- Drawn capitals, in units of 100 per cap height. -->
+    <path id="P" d="M0 0H40C64 0 76 10 76 27C76 46 60 58 33 55L33 53C52 54 62 44 62 28C62 11 53 4 37 4H27V86Q27 98 41 98V100H0V98Q13 98 13 86V14Q13 2 0 2Z"/>
+    <path id="E" d="M0 0H71L73 21H71Q68 4 53 4H27V46H49Q62 46 62 34H64V63H62Q62 50 49 50H27V87Q27 96 35 96H54Q71 96 77 78H79L73 100H0V98Q13 98 13 86V14Q13 2 0 2Z"/>
+    <path id="R" d="M0 0H40C64 0 76 10 76 27Q76 46 52 52L75 84Q85 98 96 99V101Q74 104 64 91L38 55H27V86Q27 98 40 98V100H0V98Q13 98 13 86V14Q13 2 0 2ZM27 4V51H37Q62 51 62 27Q62 4 37 4Z" fill-rule="evenodd"/>
+    <path id="T" d="M0 -2Q6 0 14 0H75Q85 0 89 -2L90 22H88Q86 4 69 4H52V86Q52 98 66 98V100H23V98Q38 98 38 86V4H20Q4 4 1 22H-1Z"/>
+    <path id="X" d="M0 0H41V2Q30 2 35 11L55 41L75 11Q80 2 68 2V0H99V2Q87 2 80 12L58 45L85 85Q93 98 105 98V100H61V98Q75 98 68 87L46 55L24 88Q17 98 32 98V100H-1V98Q10 98 18 88L43 51L19 15Q11 2 0 2Z"/>
+    <path id="O" fill-rule="evenodd" d="M53 -2C84 -2 106 20 106 49C106 81 83 102 53 102C23 102 0 81 0 51C0 20 23 -2 53 -2ZM51 2C28 2 16 21 16 48C16 76 31 98 55 98C77 98 90 80 90 52C90 24 75 2 51 2Z"/>
+  </defs>
+  <rect width="1440" height="430" fill="#fbf5e7"/>
+  <rect width="1440" height="430" fill="url(#linen)"/>
+  <use xlink:href="#loom"/>
+  <use xlink:href="#loom" transform="translate(1440 430) rotate(180)"/>
+  <use xlink:href="#rule" y="75"/>
+  <g transform="translate(309 142) scale(1.17)" fill="#152f38">
+    <use xlink:href="#P"/>
+    <use xlink:href="#E" x="94"/>
+    <use xlink:href="#R" x="188"/>
+    <use xlink:href="#T" x="286"/>
+    <use xlink:href="#E" x="391"/>
+    <use xlink:href="#X" x="485"/>
+    <use xlink:href="#O" x="598"/>
+  </g>
+  <text x="720" y="333" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-size="39" font-style="italic" fill="#933821">Pertexe modo quod exorsus es.</text>
+  <path fill="#ab763f" d="M632 380L702 379L709 380L702 381ZM808 380L738 379L731 380L738 381ZM712 380L720 376L728 380L720 384Z"/>
+</svg>

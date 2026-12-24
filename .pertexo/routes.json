@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "routes": [
+    { "paths": ["src/", "bin/", "test/"], "knowledge": [".pertexo/spec/safety.md"] },
+    { "paths": ["bin/", "src/cli.mjs", "src/terminal.mjs", "src/install.mjs", "src/upgrade.mjs", "src/storage.mjs", "test/cli.test.mjs", "test/install.test.mjs"], "knowledge": [".pertexo/modules/install.md"] },
+    { "paths": ["src/knowledge.mjs", "test/knowledge.test.mjs", "src/markdown.mjs", "test/markdown.test.mjs"], "knowledge": [".pertexo/modules/knowledge.md"] },
+    { "paths": ["src/platforms.mjs", "src/review.mjs", "src/plan.mjs", "src/prd.mjs", "test/platforms.test.mjs", "test/fixtures/review/"], "knowledge": [".pertexo/modules/platforms.md"] }
+  ]
+}

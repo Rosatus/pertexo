@@ -1,7 +1,7 @@
 export const PLAN_SKILL = `# Multi-feature plans
 
 Use for splitting a goal or listing, reading, revising and continuing plans.
-For a direction assessment, use .neo-trellis/skills/review.md before history.
+For a direction assessment, use .pertexo/skills/review.md before history.
 Ordinary planning needs no review. Respond in the user's language.
 
 ## Scope and confirmation
@@ -20,7 +20,7 @@ go straight to the PRD workflow.
 - Execution is separate. Record the user's scope (planning only, named slices
   or whole revision through product acceptance). Reuse clear authorization.
 
-Follow .neo-trellis/skills/prd.md for each expanded slice. Investigate
+Follow .pertexo/skills/prd.md for each expanded slice. Investigate
 assumptions that could invalidate later work. Only for such risks, agree on a
 representative trial and criteria to expand, adjust or stop. A full plan
 may confirm conditional work up front. Missing or adverse evidence leaves
@@ -30,7 +30,7 @@ to outcomes, dependencies, shared contracts or acceptance.
 
 ## Record
 
-Save the confirmed plan at \`.neo-trellis/plans/<id>/plan.md\` using a unique
+Save the confirmed plan at \`.pertexo/plans/<id>/plan.md\` using a unique
 ID. Keep the path stable and preserve unrelated files.
 
 - Title, stable ID, revision, depth, status, goal and shared obligations.
@@ -68,7 +68,7 @@ Complete only when all agreed outcomes and product scenarios pass.
 `;
 
 export const PLAN_SKILL_MD = `---
-name: neo-trellis-plan
+name: pertexo-plan
 description: Split multi-feature goals into PRDs or list, inspect, revise and resume a named delivery plan.
 ---
 

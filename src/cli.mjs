@@ -5,14 +5,15 @@ import { execFileSync } from 'node:child_process';
 import { planInstall, PLATFORMS } from './install.mjs';
 import { HOOK_COMMAND } from './platforms.mjs';
 import { inspectKnowledge, routeKnowledge } from './knowledge.mjs';
-import { applyPlan, read, digest, contentMatches } from './storage.mjs';
+import { applyPlan, read, digest, changedWrites } from './storage.mjs';
+import { LEGACY_DIR } from './upgrade.mjs';
 import { heading, section, row, list, step, finish, note, showPlan } from './terminal.mjs';
 
 const HELP = `
-  neo-trellis - scoped project knowledge for Codex, Claude Code, Pi and Antigravity
+  pertexo - scoped project knowledge for Codex, Claude Code, Pi and Antigravity
 
   Usage
-    neo-trellis <command> [options]
+    pertexo <command> [options]
 
   Commands
     init      --codex --claude --pi --antigravity   Install selected integrations
@@ -27,6 +28,7 @@ const HELP = `
     --json           Emit one machine-readable result object
     --help, --version
 
+  Run pertexo init --dry-run at a Neo-Trellis project root to preview its upgrade.
   Init preserves project knowledge and rejects conflicting local edits.
 `;
 export async function main(argv) {
@@ -40,18 +42,22 @@ export async function main(argv) {
   if (!['init', 'doctor', 'route', 'status'].includes(command)) throw new Error(`Unknown command: ${command}. Use --help.`);
   if (command !== 'init') {
     let candidate = root;
-    while (!fs.existsSync(path.join(candidate, '.neo-trellis')) && path.dirname(candidate) !== candidate) candidate = path.dirname(candidate);
-    if (fs.existsSync(path.join(candidate, '.neo-trellis'))) root = candidate;
-    else throw new Error('No neo-trellis project found in this directory or its ancestors');
+    while (!fs.existsSync(path.join(candidate, '.pertexo')) && !fs.existsSync(path.join(candidate, LEGACY_DIR)) &&
+      path.dirname(candidate) !== candidate) candidate = path.dirname(candidate);
+    if (fs.existsSync(path.join(candidate, LEGACY_DIR))) {
+      throw new Error(`Neo-Trellis found at ${candidate}. Run pertexo init --dry-run there to check the upgrade.`);
+    }
+    if (fs.existsSync(path.join(candidate, '.pertexo'))) root = candidate;
+    else throw new Error('No pertexo project found in this directory or its ancestors');
   }
   const selected = PLATFORMS.filter(p => values[p]);
   if (command === 'init') {
     if (args.length) throw new Error('Unexpected positional arguments');
     const plan = planInstall(root, selected);
-    const changed = [...plan.writes].filter(([name, text]) => !contentMatches(root, name, text));
+    const changed = changedWrites(root, plan);
     const preview = Boolean(values['dry-run']);
     const output = {
-      command, root, preview, platforms: plan.platforms,
+      command, root, preview, platforms: plan.platforms, move: plan.move,
       summary: { filesToWrite: changed.length, bytesToWrite: changed.reduce((n, [, text]) => n + Buffer.byteLength(text), 0) },
       write: changed.map(([name]) => name), remove: plan.removals, notes: plan.notes,
     };
@@ -63,7 +69,7 @@ export async function main(argv) {
     }
     if (!values.json) section('Progress');
     const result = applyPlan(root, plan, { onProgress: values.json ? undefined : step });
-    const next = 'Map relevant modules; restart your host and run neo-trellis doctor.';
+    const next = 'Map relevant modules; restart your host and run pertexo doctor.';
     if (values.json) console.log(JSON.stringify({ ...output, result, next }, null, 2));
     else {
       section('Result');
@@ -76,12 +82,12 @@ export async function main(argv) {
   }
   if (command === 'doctor') {
     const result = inspectKnowledge(root);
-    const raw = read(root, '.neo-trellis/manifest.json');
-    if (!raw) result.errors.push('neo-trellis is not initialized');
+    const raw = read(root, '.pertexo/manifest.json');
+    if (!raw) result.errors.push('pertexo is not initialized');
     else {
       const manifest = JSON.parse(raw);
-      if (!(read(root, 'AGENTS.md') ?? '').includes('<!-- NEO-TRELLIS:START -->')) result.errors.push('Missing AGENTS.md router');
-      if (manifest.platforms.includes('claude') && !(read(root, 'CLAUDE.md') ?? '').includes('<!-- NEO-TRELLIS:START -->')) result.errors.push('Missing CLAUDE.md router');
+      if (!(read(root, 'AGENTS.md') ?? '').includes('<!-- PERTEXO:START -->')) result.errors.push('Missing AGENTS.md router');
+      if (manifest.platforms.includes('claude') && !(read(root, 'CLAUDE.md') ?? '').includes('<!-- PERTEXO:START -->')) result.errors.push('Missing CLAUDE.md router');
       for (const [name, hash] of Object.entries(manifest.managed)) {
         const content = read(root, name);
         if (content === undefined) result.errors.push(`Missing integration: ${name}`);

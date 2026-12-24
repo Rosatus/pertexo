@@ -8,24 +8,24 @@ import { applyPlan, digest, read, safePath } from '../src/storage.mjs';
 import { PRD_SKILL_MD, PRD_SKILL } from '../src/prd.mjs';
 import { PLAN_SKILL_MD, PLAN_SKILL } from '../src/plan.mjs';
 
-function fixture(t) { const root = fs.mkdtempSync(path.join(os.tmpdir(), 'neo-install-')); t.after(() => fs.rmSync(root, { recursive: true, force: true })); return root; }
+function fixture(t) { const root = fs.mkdtempSync(path.join(os.tmpdir(), 'pertexo-install-')); t.after(() => fs.rmSync(root, { recursive: true, force: true })); return root; }
 test('PRD skill installs on all hosts and reinit preserves user PRDs', t => {
   const root = fixture(t);
   applyPlan(root, planInstall(root, ['codex', 'claude', 'pi']));
   for (const dir of ['.agents', '.claude', '.pi']) {
-    assert.equal(read(root, `${dir}/skills/neo-trellis-prd/SKILL.md`), PRD_SKILL_MD);
+    assert.equal(read(root, `${dir}/skills/pertexo-prd/SKILL.md`), PRD_SKILL_MD);
   }
-  assert.equal(read(root, '.neo-trellis/skills/prd.md'), PRD_SKILL);
+  assert.equal(read(root, '.pertexo/skills/prd.md'), PRD_SKILL);
   for (const state of ['drafts', 'active', 'archive']) {
-    const dir = path.join(root, '.neo-trellis/prds', state, 'example');
+    const dir = path.join(root, '.pertexo/prds', state, 'example');
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, 'prd.md'), `User-owned ${state}`);
   }
   assert.equal(applyPlan(root, planInstall(root, ['codex'])).changed, 0);
   for (const state of ['drafts', 'active', 'archive']) {
-    assert.equal(read(root, `.neo-trellis/prds/${state}/example/prd.md`), `User-owned ${state}`);
+    assert.equal(read(root, `.pertexo/prds/${state}/example/prd.md`), `User-owned ${state}`);
   }
-  fs.appendFileSync(path.join(root, '.agents/skills/neo-trellis-prd/SKILL.md'), '\nUser customization');
+  fs.appendFileSync(path.join(root, '.agents/skills/pertexo-prd/SKILL.md'), '\nUser customization');
   assert.throws(() => planInstall(root, ['codex']), /Locally modified integration/);
 });
 test('retiring managed skills preserves edits and unrelated files, and backs up originals', t => {
@@ -50,10 +50,10 @@ test('retiring managed skills preserves edits and unrelated files, and backs up 
   const { backup } = applyPlan(root, plan);
   assert.equal(read(root, name), undefined);
   assert.equal(read(root, backup + '/files/' + name), 'original');
-  assert.equal(read(root, custom), 'edited');
+  assert.equal(read(root, '.pertexo/skills/migrate.md'), 'edited');
   assert.equal(read(root, '.agents/skills/neo-trellis-migrate/notes.md'), 'local notes');
   assert.equal(read(root, '.pi/skills/neo-trellis-migrate/SKILL.md'), 'not managed');
-  const updated = JSON.parse(read(root, '.neo-trellis/manifest.json'));
+  const updated = JSON.parse(read(root, '.pertexo/manifest.json'));
   assert.equal(updated.managed[name], undefined);
   assert.equal(updated.managed[custom], undefined);
   assert.equal(applyPlan(root, planInstall(root, [])).changed, 0);
@@ -74,50 +74,50 @@ test('install preserves custom instructions and hooks, rerun is idempotent', t =
 test('upgrading a PRD-only installation adds planning and preserves ongoing delivery records', t => {
   const root = fixture(t);
   const records = {
-    '.neo-trellis/plans/catalog/plan.md': '# Catalog\nSlice S1 → catalog-import\n',
-    '.neo-trellis/prds/active/catalog-import/prd.md': '# Import\nParent: catalog / S1\n',
-    '.neo-trellis/prds/archive/catalog-init/prd.md': '# Initialize\nStatus: completed\n',
+    '.pertexo/plans/catalog/plan.md': '# Catalog\nSlice S1 → catalog-import\n',
+    '.pertexo/prds/active/catalog-import/prd.md': '# Import\nParent: catalog / S1\n',
+    '.pertexo/prds/archive/catalog-init/prd.md': '# Initialize\nStatus: completed\n',
   };
-  const prdPath = '.agents/skills/neo-trellis-prd/SKILL.md';
+  const prdPath = '.agents/skills/pertexo-prd/SKILL.md';
   const oldSkill = '# Previously installed PRD workflow\n';
   const manifest = { version: 1, platforms: ['codex'], managed: { [prdPath]: digest(oldSkill) } };
-  for (const [file, text] of Object.entries({ ...records, [prdPath]: oldSkill, '.neo-trellis/manifest.json': JSON.stringify(manifest) })) {
+  for (const [file, text] of Object.entries({ ...records, [prdPath]: oldSkill, '.pertexo/manifest.json': JSON.stringify(manifest) })) {
     fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
     fs.writeFileSync(path.join(root, file), text);
   }
 
   applyPlan(root, planInstall(root, ['claude', 'pi']));
   for (const host of ['.agents', '.claude', '.pi']) {
-    assert.equal(read(root, `${host}/skills/neo-trellis-plan/SKILL.md`), PLAN_SKILL_MD);
+    assert.equal(read(root, `${host}/skills/pertexo-plan/SKILL.md`), PLAN_SKILL_MD);
   }
-  assert.equal(read(root, '.neo-trellis/skills/plan.md'), PLAN_SKILL);
+  assert.equal(read(root, '.pertexo/skills/plan.md'), PLAN_SKILL);
   assert.equal(read(root, prdPath), PRD_SKILL_MD);
   for (const router of ['AGENTS.md', 'CLAUDE.md']) {
-    assert.ok(read(root, router).includes('.neo-trellis/skills/plan.md'));
+    assert.ok(read(root, router).includes('.pertexo/skills/plan.md'));
   }
   assert.equal(applyPlan(root, planInstall(root, ['codex'])).changed, 0);
-  const { managed } = JSON.parse(read(root, '.neo-trellis/manifest.json'));
+  const { managed } = JSON.parse(read(root, '.pertexo/manifest.json'));
   for (const [file, text] of Object.entries(records)) {
     assert.equal(read(root, file), text);
     assert.equal(managed[file], undefined);
   }
-  fs.appendFileSync(path.join(root, '.neo-trellis/skills/plan.md'), 'Local workflow');
+  fs.appendFileSync(path.join(root, '.pertexo/skills/plan.md'), 'Local workflow');
   assert.throws(() => planInstall(root, ['codex']), /Locally modified integration/);
 });
 test('knowledge is preserved while modified managed code blocks refresh', t => {
   const root = fixture(t);
   applyPlan(root, planInstall(root, ['codex']));
-  fs.writeFileSync(path.join(root, '.neo-trellis/map.md'), '# My project\n');
+  fs.writeFileSync(path.join(root, '.pertexo/map.md'), '# My project\n');
   applyPlan(root, planInstall(root, ['pi']));
-  assert.equal(read(root, '.neo-trellis/map.md'), '# My project\n');
-  fs.appendFileSync(path.join(root, '.neo-trellis/runtime/session.mjs'), '\n// custom\n');
+  assert.equal(read(root, '.pertexo/map.md'), '# My project\n');
+  fs.appendFileSync(path.join(root, '.pertexo/runtime/session.mjs'), '\n// custom\n');
   assert.throws(() => planInstall(root, ['codex']), /Locally modified/);
 });
 test('plan is read only and applying backs up exact replaced files', t => {
   const root = fixture(t);
   fs.writeFileSync(path.join(root, 'AGENTS.md'), 'original');
   const plan = planInstall(root, ['codex']);
-  assert.equal(fs.existsSync(path.join(root, '.neo-trellis')), false);
+  assert.equal(fs.existsSync(path.join(root, '.pertexo')), false);
   const { backup } = applyPlan(root, plan);
   assert.equal(fs.readFileSync(path.join(root, backup, 'files/AGENTS.md'), 'utf8'), 'original');
   assert.throws(() => safePath(root, '../escape'), /escapes/);
@@ -141,19 +141,19 @@ test('apply failure restores removed directories and overwritten files', t => {
 test('antigravity and pi install skills without hooks or runtime, and coexist with codex', t => {
   const root = fixture(t);
   applyPlan(root, planInstall(root, ['antigravity', 'pi']));
-  assert.equal(read(root, '.agents/skills/neo-trellis-prd/SKILL.md'), PRD_SKILL_MD);
-  assert.equal(read(root, '.agents/skills/neo-trellis-plan/SKILL.md'), PLAN_SKILL_MD);
-  assert.equal(read(root, '.pi/skills/neo-trellis-prd/SKILL.md'), PRD_SKILL_MD);
+  assert.equal(read(root, '.agents/skills/pertexo-prd/SKILL.md'), PRD_SKILL_MD);
+  assert.equal(read(root, '.agents/skills/pertexo-plan/SKILL.md'), PLAN_SKILL_MD);
+  assert.equal(read(root, '.pi/skills/pertexo-prd/SKILL.md'), PRD_SKILL_MD);
   assert.equal(read(root, '.agents/hooks.json'), undefined);
   assert.equal(read(root, '.pi/extensions/neo-trellis.ts'), undefined);
-  assert.equal(read(root, '.neo-trellis/runtime/session.mjs'), undefined);
+  assert.equal(read(root, '.pertexo/runtime/session.mjs'), undefined);
   assert.equal(read(root, '.codex/hooks.json'), undefined);
   assert.equal(read(root, 'CLAUDE.md'), undefined);
   assert.equal(applyPlan(root, planInstall(root, ['antigravity', 'pi'])).changed, 0);
   // Adding codex shares .agents/skills cleanly and adds the session runtime.
   applyPlan(root, planInstall(root, ['codex']));
   assert.ok(read(root, '.codex/hooks.json'));
-  assert.ok(read(root, '.neo-trellis/runtime/session.mjs'));
+  assert.ok(read(root, '.pertexo/runtime/session.mjs'));
   assert.equal(applyPlan(root, planInstall(root, ['codex', 'antigravity', 'pi'])).changed, 0);
 });
 
@@ -181,11 +181,11 @@ test('upgrading legacy pi retires unmodified extension and unused runtime, keepi
   }
   applyPlan(root, planInstall(root, ['pi']));
   assert.equal(read(root, '.pi/extensions/neo-trellis.ts'), undefined);
-  assert.equal(read(root, '.neo-trellis/runtime/session.mjs'), undefined);
+  assert.equal(read(root, '.pertexo/runtime/session.mjs'), undefined);
   assert.equal(read(root, 'other-integration.txt'), 'keep');
-  const updated = JSON.parse(read(root, '.neo-trellis/manifest.json'));
+  const updated = JSON.parse(read(root, '.pertexo/manifest.json'));
   assert.equal(updated.managed['.pi/extensions/neo-trellis.ts'], undefined);
-  assert.equal(updated.managed['.neo-trellis/runtime/session.mjs'], undefined);
+  assert.equal(updated.managed['.pertexo/runtime/session.mjs'], undefined);
 
   // Locally modified retired file is preserved and noted rather than deleted.
   const customRoot = fixture(t);
@@ -217,7 +217,7 @@ test('upgrading Claude removes the legacy command and keeps sibling hooks', t =>
   fs.writeFileSync(path.join(root, '.claude/settings.json'), JSON.stringify(legacy).replaceAll('/', '\\/'));
   applyPlan(root, planInstall(root, ['claude']));
   assert.deepEqual(JSON.parse(read(root, '.claude/settings.json')), config);
-  assert.equal(read(root, '.neo-trellis/runtime/session.mjs'), undefined);
+  assert.equal(read(root, '.pertexo/runtime/session.mjs'), undefined);
   assert.equal(applyPlan(root, planInstall(root, ['claude'])).changed, 0);
 
   // When .claude/settings.json only held the legacy hook, remove the empty file cleanly.
@@ -232,4 +232,64 @@ test('upgrading Claude removes the legacy command and keeps sibling hooks', t =>
   applyPlan(emptyRoot, planInstall(emptyRoot, ['claude']));
   assert.equal(read(emptyRoot, '.claude/settings.json'), undefined);
   assert.equal(applyPlan(emptyRoot, planInstall(emptyRoot, ['claude'])).changed, 0);
+});
+
+function oldProject(t) {
+  const root = fixture(t);
+  const skill = '.agents/skills/neo-trellis-plan/SKILL.md';
+  fs.mkdirSync(path.join(root, '.neo-trellis'));
+  fs.mkdirSync(path.dirname(path.join(root, skill)), { recursive: true });
+  fs.writeFileSync(path.join(root, skill), 'original');
+  fs.writeFileSync(path.join(root, '.neo-trellis/map.md'), 'custom map');
+  fs.writeFileSync(path.join(root, '.neo-trellis/manifest.json'), JSON.stringify({
+    version: 1, platforms: ['codex'], managed: { [skill]: digest('original') },
+  }));
+  return { root, skill };
+}
+
+test('unsafe or ambiguous upgrades fail before making any changes', t => {
+  for (const [mutate, reason] of [
+    [root => fs.mkdirSync(path.join(root, '.pertexo')), /Both/],
+    [root => fs.unlinkSync(path.join(root, '.neo-trellis/manifest.json')), /Missing/],
+    [root => fs.writeFileSync(path.join(root, '.neo-trellis/manifest.json'), '{}'), /Invalid/],
+    [root => fs.writeFileSync(path.join(root, '.neo-trellis/routes.json'), '{'), /JSON|Unexpected|Expected/],
+    [(root, skill) => fs.appendFileSync(path.join(root, skill), 'custom'), /Locally modified/],
+    [root => fs.writeFileSync(path.join(root, 'AGENTS.md'), '<!-- NEO-TRELLIS:START -->'), /Malformed/],
+    [root => fs.writeFileSync(path.join(root, 'AGENTS.md'), '<!-- NEO-TRELLIS:START --><!-- PERTEXO:END -->'), /Ambiguous/],
+    [root => fs.symlinkSync(root, path.join(root, '.neo-trellis/loop'), 'junction'), /symlink/],
+  ]) {
+    const { root, skill } = oldProject(t);
+    mutate(root, skill);
+    assert.throws(() => planInstall(root, []), reason);
+    assert.equal(read(root, '.neo-trellis/map.md'), 'custom map');
+    assert.equal(fs.existsSync(path.join(root, '.pertexo-backups')), false);
+  }
+});
+
+test('a write failure after the rename restores the legacy tree and host integrations', t => {
+  const { root, skill } = oldProject(t);
+  const plan = planInstall(root, []);
+  const rename = fs.renameSync;
+  t.mock.method(fs, 'renameSync', (source, target) => {
+    if (target.endsWith('manifest.json')) throw new Error('simulated disk failure');
+    return rename(source, target);
+  });
+  assert.throws(() => applyPlan(root, plan), /restored/);
+  assert.equal(read(root, '.neo-trellis/map.md'), 'custom map');
+  assert.equal(read(root, skill), 'original');
+  assert.equal(read(root, 'AGENTS.md'), undefined);
+  assert.equal(fs.existsSync(path.join(root, '.pertexo')), false);
+  assert.equal(read(root, '.agents/skills/pertexo-plan/SKILL.md'), undefined);
+  const [backup] = fs.readdirSync(path.join(root, '.pertexo-backups'));
+  assert.equal(read(root, '.pertexo-backups/' + backup + '/.gitignore'), '*\n');
+});
+
+test('a destination created after preview is never replaced', t => {
+  const { root } = oldProject(t);
+  const plan = planInstall(root, []);
+  fs.mkdirSync(path.join(root, '.pertexo'));
+  fs.writeFileSync(path.join(root, '.pertexo/map.md'), 'concurrent');
+  assert.throws(() => applyPlan(root, plan), /already exists/);
+  assert.equal(read(root, '.pertexo/map.md'), 'concurrent');
+  assert.equal(read(root, '.neo-trellis/map.md'), 'custom map');
 });

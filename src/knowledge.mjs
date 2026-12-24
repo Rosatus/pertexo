@@ -1,35 +1,35 @@
-// neo-trellis knowledge layer: zero-dependency ESM, Node >= 20.
+// pertexo knowledge layer: zero-dependency ESM, Node >= 20.
 //
 // Design: AGENTS.md is a universal router that tells the agent how to find
 // project knowledge without embedding project content. Per-project knowledge
-// lives under .neo-trellis/ and is loaded on demand by scope.
+// lives under .pertexo/ and is loaded on demand by scope.
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { markdownLinks } from './markdown.mjs';
 
-export const KNOWLEDGE_DIR = '.neo-trellis';
+export const KNOWLEDGE_DIR = '.pertexo';
 export const MAP_PATH = `${KNOWLEDGE_DIR}/map.md`;
 export const ROUTES_PATH = `${KNOWLEDGE_DIR}/routes.json`;
 
 // Host and fallback entries share one rule for deciding what to read first.
 const READING_ORDER = `For outside assessments, open redesigns, disputed assumptions, repeated
-dissatisfaction or checks that miss the goal, use neo-trellis-review at
-\`.neo-trellis/skills/review.md\` before project history. Review alone is read-only.
+dissatisfaction or checks that miss the goal, use pertexo-review at
+\`.pertexo/skills/review.md\` before project history. Review alone is read-only.
 
-For development, including fixes and work after review, read \`.neo-trellis/map.md\`
+For development, including fixes and work after review, read \`.pertexo/map.md\`
 and the relevant modules before broad exploration. Include all matching
-\`.neo-trellis/routes.json\` scopes and contracts. Verify in code before editing.`;
+\`.pertexo/routes.json\` scopes and contracts. Verify in code before editing.`;
 
-export const ROUTER = `# Neo-Trellis
+export const ROUTER = `# Pertexo
 
 ${READING_ORDER}
 
-- Maintain scoped knowledge with \`.neo-trellis/skills/knowledge.md\`.
+- Maintain scoped knowledge with \`.pertexo/skills/knowledge.md\`.
   Separate commitments from past choices.
-- For multi-feature plans use neo-trellis-plan at \`.neo-trellis/skills/plan.md\`.
-- To document product scope or work on a PRD, use neo-trellis-prd at
-  \`.neo-trellis/skills/prd.md\`. Clarify, confirm the full revision, implement
+- For multi-feature plans use pertexo-plan at \`.pertexo/skills/plan.md\`.
+- To document product scope or work on a PRD, use pertexo-prd at
+  \`.pertexo/skills/prd.md\`. Clarify, confirm the full revision, implement
   only as authorized and archive after verification. Reuse confirmed decisions.
   Ordinary tasks without PRD intent or an existing PRD skip this workflow.
 
@@ -141,14 +141,14 @@ const EMPTY_ROUTES =
     {
       version: 1,
       routes: [
-        // { paths: ['src/foo/'], knowledge: ['.neo-trellis/modules/foo.md'] },
+        // { paths: ['src/foo/'], knowledge: ['.pertexo/modules/foo.md'] },
       ],
     },
     null,
     2,
   ) + '\n';
 
-// Returns a path -> text dictionary for a fresh .neo-trellis/ scaffold.
+// Returns a path -> text dictionary for a fresh .pertexo/ scaffold.
 // Templates contain structure only; nothing is invented about the project.
 export function scaffoldKnowledge() {
   return {
@@ -215,7 +215,7 @@ export function inspectKnowledge(root) {
     }
   }
 
-  // Check markdown links inside .neo-trellis/ and AGENTS.md.
+  // Check markdown links inside .pertexo/ and AGENTS.md.
   const mdFiles = [];
   const kdir = path.join(absRoot, KNOWLEDGE_DIR);
   if (fs.existsSync(kdir)) {
@@ -280,6 +280,16 @@ function validateRoute(route, i, absRoot) {
   return errors;
 }
 
+export function parseRoutes(text, absRoot, routesPath = ROUTES_PATH) {
+  const parsed = JSON.parse(text);
+  if (parsed?.version !== 1 || !Array.isArray(parsed.routes)) {
+    throw new Error(`${routesPath} must be {version:1, routes:[...]}`);
+  }
+  const errors = parsed.routes.flatMap((route, i) => validateRoute(route, i, absRoot));
+  if (errors.length) throw new Error(`${routesPath}: ${errors.join('; ')}`);
+  return parsed;
+}
+
 // Map code paths to unique knowledge files via routes.json prefix matching.
 // ALL matching routes contribute their knowledge files (a global or parent
 // route's contract is never shadowed by a more specific route).
@@ -290,21 +300,7 @@ function validateRoute(route, i, absRoot) {
 export function routeKnowledge(root, paths = []) {
   const absRoot = path.resolve(root);
   const routesFile = path.join(absRoot, ROUTES_PATH);
-
-  let routes = [];
-  if (fs.existsSync(routesFile)) {
-    const parsed = JSON.parse(fs.readFileSync(routesFile, 'utf8'));
-    if (parsed?.version !== 1 || !Array.isArray(parsed.routes)) {
-      throw new Error(`${ROUTES_PATH} must be {version:1, routes:[...]}`);
-    }
-    routes = parsed.routes;
-  }
-
-  const schemaErrors = routes.flatMap((route, i) => validateRoute(route, i, absRoot));
-  if (schemaErrors.length > 0) {
-    throw new Error(`${ROUTES_PATH}: ${schemaErrors.join('; ')}`);
-  }
-
+  const routes = fs.existsSync(routesFile) ? parseRoutes(fs.readFileSync(routesFile, 'utf8'), absRoot).routes : [];
   const knowledge = new Set();
   const unmatched = [];
   for (const codePath of paths.map(normalizeRelPath)) {
